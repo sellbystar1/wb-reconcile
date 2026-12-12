@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Рентген выплат и удержаний WB — Интерактивное демо v3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .scroll-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Toast notification bar -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-md rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-all">
+    <div class="flex items-center gap-2.5">
+      <span id="toastDot" class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"></span>
+      <span id="toastText">Готово</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Currency Switcher -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+              Рентген выплат и удержаний WB
+            </h1>
+            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+              Пример разбора • Запчасти и расходники
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Еженедельная сверка детализации WB: себестоимость, штрафы со ссылкой на строки Excel и план действий по убыточным SKU
+          </p>
+        </div>
+      </div>
+
+      <!-- Currency Switcher ₽ / BYN + CSV Export -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1" title="Переключить валюту отображения (курс 100 ₽ = 3.45 BYN)">
+          <button
+            id="btnCurrRub"
+            type="button"
+            onclick="setCurrency('RUB')"
+            class="rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-slate-900 shadow-xs transition"
+          >
+            ₽ RUB
+          </button>
+          <button
+            id="btnCurrByn"
+            type="button"
+            onclick="setCurrency('BYN')"
+            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
+          >
+            BYN (РБ)
+          </button>
+        </div>
+
+        <button
+          id="btnExportCsv"
+          type="button"
+          onclick="exportSummaryCsv()"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[0.99]"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Скачать CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <!-- Week Switcher & Anomaly Scenario Tester -->
+    <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <!-- Week Selector Card -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:col-span-7">
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Отчётный период WB (пример данных)</span>
+            <h2 id="activeReportTitle" class="mt-0.5 text-base font-bold text-slate-900">
+              Неделя 30.11–06.12 (2026-11-30..2026-12-06)
+            </h2>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1">
+            <button
+              id="tabWeekCurrent"
+              type="button"
+              onclick="selectWeek('w_30_11')"
+              class="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm transition"
+            >
+              Неделя 30.11–06.12
+            </button>
+            <button
+              id="tabWeekPrev"
+              type="button"
+              onclick="selectWeek('w_23_11')"
+              class="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
+            >
+              Неделя 23.11–29.11
+            </button>
+          </div>
+        </div>
+
+        <div id="weekMetaBar" class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>Файл: <strong id="metaFilename" class="font-medium text-slate-800">detalizaciya_wb_30_11_06_12.xlsx</strong></span>
+            <span>Строк в отчёте: <strong id="metaRows" class="font-medium text-slate-800 tabular-nums">642</strong></span>
+            <span>База сравнения: <strong id="metaPrev" class="font-medium text-slate-800">23.11–29.11</strong></span>
+          </div>
+          <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+            Строки Excel сверены
+          </span>
+        </div>
+      </div>
+
+      <!-- Scenario Tester Card -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:col-span-5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Стресс-тест на созвоне</span>
+            <h2 class="mt-0.5 text-base font-bold text-slate-900">Проверка аномалий WB</h2>
+          </div>
+          <span class="rounded-lg bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">Демо-сценарии</span>
+        </div>
+        <p class="mt-1.5 text-xs text-slate-500">
+          Переключите сценарий, чтобы увидеть, как система подсветит скрытый минус и конкретную строку Excel при резком росте расходов WB:
+        </p>
+
+        <div class="mt-3.5 flex flex-wrap gap-2">
+          <button
+            id="btnScenarioBase"
+            type="button"
+            onclick="applyScenario('base')"
+            class="scenario-btn rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition"
+          >
+            Базовый отчёт
+          </button>
+          <button
+            id="btnScenarioPenalty"
+            type="button"
+            onclick="applyScenario('penalty_spike')"
+            class="scenario-btn rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+          >
+            + Скачок штрафов за габариты
+          </button>
+          <button
+            id="btnScenarioLogistics"
+            type="button"
+            onclick="applyScenario('logistics_spike')"
+            class="scenario-btn rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+          >
+            + Рост логистики и возвратов
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Summary Cards with Week-over-Week Deltas -->
+    <section aria-label="Ключевые показатели сверки" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <!-- KPI 1: Payouts -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">К перечислению (WB)</span>
+          <span class="rounded-lg bg-slate-100 p-1.5 text-slate-600">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiPayout" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">184 500 ₽</div>
+        <div id="deltaPayout" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-emerald-700 tabular-nums">
+          <span>+14 200 ₽ (+8.3%)</span>
+          <span class="font-normal text-slate-400">к прошлой неделе</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Deductions, Penalties, Logistics & Storage -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Удержания, штрафы и логистика</span>
+          <span class="rounded-lg bg-rose-50 p-1.5 text-rose-600">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiDeductions" class="mt-2 text-2xl font-bold tracking-tight text-rose-700 tabular-nums">53 840 ₽</div>
+        <div id="deltaDeductions" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-rose-700 tabular-nums">
+          <span>+9 640 ₽ (+21.8%)</span>
+          <span class="font-normal text-slate-400">к прошлой неделе</span>
+        </div>
+        <p id="deductionsBreakdown" class="mt-1 text-[11px] text-slate-500 tabular-nums">
+          Логистика: 26 400 ₽ • Штрафы: 11 900 ₽ • Удержания: 10 140 ₽ • Хранение: 5 400 ₽
+        </p>
+      </div>
+
+      <!-- KPI 3: COGS -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Себестоимость + упаковка</span>
+          <span class="rounded-lg bg-slate-100 p-1.5 text-slate-600">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiCogs" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">86 300 ₽</div>
+        <div id="deltaCogs" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-slate-600 tabular-nums">
+          <span>Закупка + упаковка</span>
+          <span class="font-normal text-slate-400">по выкупленным единицам</span>
+        </div>
+      </div>
+
+      <!-- KPI 4: Estimated Net Profit -->
+      <div id="kpiNetCard" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Расчётная чистая прибыль</span>
+          <span class="rounded-lg bg-emerald-50 p-1.5 text-emerald-700">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </span>
+        </div>
+        <div id="kpiNetProfit" class="mt-2 text-2xl font-bold tracking-tight text-emerald-700 tabular-nums">44 360 ₽</div>
+        <div id="deltaNetProfit" class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-rose-700 tabular-nums">
+          <span>-1 540 ₽ (-3.4%)</span>
+          <span class="font-normal text-slate-400">к прошлой неделе</span>
+        </div>
+        <p id="lossSkuCountNote" class="mt-1 text-[11px] font-medium text-rose-600 tabular-nums">
+          Убыточных SKU в периоде: 1 из 5
+        </p>
+      </div>
+    </section>
+
+    <!-- Filters & Search Toolbar -->
+    <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Фильтр позиций">
+          <button
+            data-filter="all"
+            type="button"
+            onclick="setFilterMode('all')"
+            class="filter-btn rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition"
+          >
+            Все позиции
+          </button>
+          <button
+            data-filter="issues"
+            type="button"
+            onclick="setFilterMode('issues')"
+            class="filter-btn rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+          >
+            Штрафы и удержания
+          </button>
+          <button
+            data-filter="loss"
+            type="button"
+            onclick="setFilterMode('loss')"
+            class="filter-btn rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
+          >
+            Убыточные SKU (в минус)
+          </button>
+        </div>
+
+        <div class="relative w-full md:w-80">
+          <input
+            id="searchInput"
+            type="text"
+            oninput="renderAllTables()"
+            placeholder="Поиск по SKU или строке (напр. 142, MS180)..."
+            class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-8 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          />
+          <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <button
+            type="button"
+            onclick="clearSearch()"
+            title="Очистить поиск"
+            class="absolute right-2.5 top-2 text-xs text-slate-400 hover:text-slate-700"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main SKU Reconciliation & Actionable Recommendations Table -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex flex-col justify-between gap-2 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Сверка по артикулам (SKU), себестоимость и план действий</h2>
+          <p class="text-xs text-slate-500">
+            Меняйте закупку и упаковку в таблице — чистая прибыль, статус и рекомендация пересчитываются мгновенно.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="resetCostsToDefault()"
+          class="self-start rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 sm:self-auto"
+        >
+          Сбросить себестоимость
+        </button>
+      </div>
+
+      <div class="overflow-x-auto scroll-thin">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-3 sm:px-5">Артикул (SKU)</th>
+              <th class="px-3 py-3 text-right">Выкуп / Возвр.</th>
+              <th class="px-3 py-3 text-right">Закупка</th>
+              <th class="px-3 py-3 text-right">Упаковка</th>
+              <th class="px-3 py-3 text-right">Выплаты WB</th>
+              <th class="px-3 py-3 text-right">Все списания</th>
+              <th class="px-3 py-3 text-right">COGS</th>
+              <th class="px-3 py-3 text-right">Чистая прибыль</th>
+              <th class="px-3 py-3 text-right">Дельта</th>
+              <th class="px-4 py-3 sm:px-5">Строка Excel и рекомендуемое действие</th>
+            </tr>
+          </thead>
+          <tbody id="skuTableBody" class="divide-y divide-slate-100 bg-white tabular-nums">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Transparent Calculation Formula Footer -->
+      <div class="border-t border-slate-200 bg-slate-50/80 px-4 py-3 text-xs text-slate-600 sm:px-6">
+        <span class="font-semibold text-slate-800">Формула расчёта:</span>
+        <span>
+          Чистая прибыль = <strong>Выплаты WB</strong> − (<strong>Логистика + Хранение + Штрафы + Прочие удержания</strong>) − <strong>COGS</strong>, где
+          <code class="rounded bg-white px-1.5 py-0.5 text-[11px] text-slate-800 ring-1 ring-slate-200">COGS = max(0, Выкуп − Возвраты) × (Закупка + Упаковка)</code>.
+          Возвращённый товар остаётся на остатке склада, поэтому в себестоимость списанных продаж не включается (учитываются только расходы на обратную логистику и удержания WB).
+        </span>
+      </div>
+    </section>
+
+    <!-- Bottom Split: Source-Row Audit + Telegram Digest & Offer -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Source Row Audit Table -->
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-7">
+        <div class="border-b border-slate-200 px-4 py-4 sm:px-6">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Реестр крупных списаний, штрафов и скачков логистики</h2>
+              <p class="text-xs text-slate-500">
+                Прямая привязка к <code class="rounded bg-slate-100 px-1 py-0.5 text-slate-700">source_row</code> исходного файла WB для быстрой проверки в Excel
+              </p>
+            </div>
+            <span id="auditRowCounter" class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 tabular-nums">
+              0 строк
+            </span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto scroll-thin">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3 sm:px-5">Строка Excel</th>
+                <th class="px-3 py-3">SKU</th>
+                <th class="px-3 py-3">Тип операции / удержания</th>
+                <th class="px-3 py-3 text-right">Сумма списания</th>
+                <th class="px-4 py-3 text-right sm:px-5">Влияние на итог</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody" class="divide-y divide-slate-100 bg-white tabular-nums">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Telegram Weekly Digest Preview & Plan Footnote -->
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-5">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Авто-дайджест в Telegram</span>
+              <h2 class="mt-0.5 text-base font-bold text-slate-900">Еженедельная сводка селлеру</h2>
+            </div>
+            <button
+              type="button"
+              onclick="copyTelegramDigest()"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99]"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Скопировать текст</span>
+            </button>
+          </div>
+          <p class="mt-1.5 text-xs text-slate-500">
+            Готовое сообщение, которое бот отправляет каждую неделю после загрузки отчёта WB.
+          </p>
+
+          <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-b from-slate-50 to-indigo-50/40 p-4">
+            <div class="mb-2 flex items-center justify-between text-[11px] text-slate-400">
+              <span class="font-semibold text-indigo-700">@wb_rentgen_bot</span>
+              <span>еженедельный отчёт</span>
+            </div>
+            <pre id="tgDigestPreview" class="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-800 tabular-nums"></pre>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600 sm:flex-row sm:items-center">
+          <div>
+            <span class="font-semibold text-slate-800">Тариф сервиса:</span> 1 490 ₽ / 50 BYN в мес · первый разбор отчёта бесплатно
+          </div>
+          <span class="shrink-0 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+            Без привязки к 1С
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const RUB_TO_BYN = 0.0345;
+    let activeCurrency = "RUB";
+
+    const INITIAL_SKU_COSTS_RUB = {
+      "Карбюратор MS180": { buy: 420, pack: 35 },
+      "Цепь 3/8 50зв": { buy: 260, pack: 25 },
+      "Масло 2Т 1л": { buy: 310, pack: 40 },
+      "Свеча зажигания NGK": { buy: 145, pack: 20 },
+      "Щетки УШМ 6.5x13.5": { buy: 95, pack: 20 },
+    };
+
+    let skuCostsRub = JSON.parse(JSON.stringify(INITIAL_SKU_COSTS_RUB));
+    let activeWeekKey = "w_30_11";
+    let activeScenario = "base";
+    let filterMode = "all";
+
+    const BASE_REPORTS = {
+      w_30_11: {
+        id: "w_30_11",
+        tabLabel: "Неделя 30.11–06.12",
+        title: "Неделя 30.11–06.12 (2026-11-30..2026-12-06)",
+        filename: "detalizaciya_wb_30_11_06_12.xlsx",
+        rowsCount: 642,
+        prevLabel: "23.11–29.11",
+        skus: {
+          "Карбюратор MS180": {
+            sold: 110,
+            returned: 12,
+            payout: 74800,
+            logistics: 10800,
+            storage: 1650,
+            penalty: 6400,
+            deduction: 2400,
+            issueRow: "Строка 142",
+            issueNote: "Штраф за неверные габариты",
+          },
+          "Цепь 3/8 50зв": {
+            sold: 165,
+            returned: 4,
+            payout: 62700,
+            logistics: 6600,
+            storage: 1200,
+            penalty: 0,
+            deduction: 1840,
+            issueRow: "Строка 289",
+            issueNote: "Удержание за продвижение",
+          },
+          "Масло 2Т 1л": {
+            sold: 52,
+            returned: 6,
+            payout: 21840,
+            logistics: 5460,
+            storage: 1350,
+            penalty: 3200,
+            deduction: 4100,
+            issueRow: "Строка 514",
+            issueNote: "Высокая логистика + удержание",
+          },
+          "Свеча зажигания NGK": {
+            sold: 84,
+            returned: 2,
+            payout: 16800,
+            logistics: 2100,
+            storage: 700,
+            penalty: 2300,
+            deduction: 1100,
+            issueRow: "Строка 397",
+            issueNote: "Штраф за маркировку",
+          },
+          "Щетки УШМ 6.5x13.5": {
+            sold: 60,
+            returned: 1,
+            payout: 8360,
+            logistics: 1440,
+            storage: 500,
+            penalty: 0,
+            deduction: 700,
+            issueRow: "Строка 618",
+            issueNote: "Корректировка удержаний",
+          },
+        },
+        auditRows: [
+          {
+            sourceRow: "Строка 142",
+            sku: "Карбюратор MS180",
+            category: "penalty",
+            opName: "Штраф за расхождение габаритов КИЗ/короба",
+            deductionAmt: 6400,
+            lineImpact: -6400,
+          },
+          {
+            sourceRow: "Строка 514",
+            sku: "Масло 2Т 1л",
+            category: "logistics_spike",
+            opName: "Скачок логистики (возврат + тариф КГТ)",
+            deductionAmt: 4100,
+            lineImpact: -4100,
+          },
+          {
+            sourceRow: "Строка 519",
+            sku: "Масло 2Т 1л",
+            category: "deduction",
+            opName: "Прочие удержания — списание за услуги продвижения",
+            deductionAmt: 4100,
+            lineImpact: -4100,
+          },
+          {
+            sourceRow: "Строка 397",
+            sku: "Свеча зажигания NGK",
+            category: "penalty",
+            opName: "Штраф за неверную маркировку упаковки",
+            deductionAmt: 2300,
+            lineImpact: -2300,
+          },
+          {
+            sourceRow: "Строка 289",
+            sku: "Цепь 3/8 50зв",
+            category: "deduction",
+            opName: "Прочие удержания — списание за рассылку/акцию",
+            deductionAmt: 1840,
+            lineImpact: -1840,
+          },
+          {
+            sourceRow: "Строка 168",
+            sku: "Карбюратор MS180",
+            category: "return",
+            opName: "Возврат покупателем (5 шт) + обратная логистика",
+            deductionAmt: 2450,
+            lineImpact: -2450,
+          },
+        ],
+      },
+      w_23_11: {
+        id: "w_23_11",
+        tabLabel: "Неделя 23.11–29.11",
+        title: "Неделя 23.11–29.11 (2026-11-23..2026-11-29)",
+        filename: "detalizaciya_wb_23_11_29_11.xlsx",
+        rowsCount: 589,
+        prevLabel: "16.11–22.11",
+        skus: {
+          "Карбюратор MS180": {
+            sold: 98,
+            returned: 6,
+            payout: 66640,
+            logistics: 8820,
+            storage: 1500,
+            penalty: 4900,
+            deduction: 2100,
+            issueRow: "Строка 118",
+            issueNote: "Штраф за габариты",
+          },
+          "Цепь 3/8 50зв": {
+            sold: 154,
+            returned: 3,
+            payout: 58520,
+            logistics: 5850,
+            storage: 1100,
+            penalty: 0,
+            deduction: 1600,
+            issueRow: "Строка 241",
+            issueNote: "Прочие удержания",
+          },
+          "Масло 2Т 1л": {
+            sold: 50,
+            returned: 3,
+            payout: 21000,
+            logistics: 3900,
+            storage: 1200,
+            penalty: 1800,
+            deduction: 3400,
+            issueRow: "Строка 472",
+            issueNote: "Удержания за продвижение",
+          },
+          "Свеча зажигания NGK": {
+            sold: 76,
+            returned: 2,
+            payout: 15200,
+            logistics: 1900,
+            storage: 650,
+            penalty: 1500,
+            deduction: 1000,
+            issueRow: "Строка 330",
+            issueNote: "Штраф по карточке",
+          },
+          "Щетки УШМ 6.5x13.5": {
+            sold: 62,
+            returned: 1,
+            payout: 8940,
+            logistics: 1330,
+            storage: 450,
+            penalty: 0,
+            deduction: 1200,
+            issueRow: "Строка 540",
+            issueNote: "Удержание",
+          },
+        },
+        auditRows: [
+          {
+            sourceRow: "Строка 118",
+            sku: "Карбюратор MS180",
+            category: "penalty",
+            opName: "Штраф за расхождение габаритов",
+            deductionAmt: 4900,
+            lineImpact: -4900,
+          },
+          {
+            sourceRow: "Строка 472",
+            sku: "Масло 2Т 1л",
+            category: "deduction",
+            opName: "Прочие удержания за продвижение",
+            deductionAmt: 3400,
+            lineImpact: -3400,
+          },
+          {
+            sourceRow: "Строка 241",
+            sku: "Цепь 3/8 50зв",
+            category: "deduction",
+            opName: "Прочие удержания",
+            deductionAmt: 1600,
+            lineImpact: -1600,
+          },
+          {
+            sourceRow: "Строка 330",
+            sku: "Свеча зажигания NGK",
+            category: "penalty",
+            opName: "Штраф по проверке карточки",
+            deductionAmt: 1500,
+            lineImpact: -1500,
+          },
+          {
+            sourceRow: "Строка 488",
+            sku: "Масло 2Т 1л",
+            category: "logistics_spike",
+            opName: "Логистика возвратов со склада",
+            deductionAmt: 1950,
+            lineImpact: -1950,
+          },
+        ],
+      },
+    };
+
+    const PRIOR_TO_23_11 = {
+      payoutSum: 161500,
+      deductionsAll: 34200,
+      netProfit: 44900,
+    };
+
+    function convertFromRub(amountRub) {
+      return activeCurrency === "BYN" ? amountRub * RUB_TO_BYN : amountRub;
+    }
+
+    function convertToRub(amountInActive) {
+      return activeCurrency === "BYN" ? amountInActive / RUB_TO_BYN : amountInActive;
+    }
+
+    function formatMoney(amountRub) {
+      const val = convertFromRub(amountRub);
+      if (activeCurrency === "BYN") {
+        const sign = val < 0 ? "-" : "";
+        const absFixed = Math.abs(val).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        return `${sign}${absFixed} BYN`;
+      }
+      const rounded = Math.round(val);
+      const sign = rounded < 0 ? "-" : "";
+      const absStr = Math.abs(rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return `${sign}${absStr} ₽`;
+    }
+
+    function formatSignedMoney(amountRub) {
+      const val = convertFromRub(amountRub);
+      if (activeCurrency === "BYN") {
+        const absFixed = Math.abs(val).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        if (val > 0.005) return `+${absFixed} BYN`;
+        if (val < -0.005) return `-${absFixed} BYN`;
+        return `0.00 BYN`;
+      }
+      const rounded = Math.round(val);
+      const absStr = Math.abs(rounded).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      if (rounded > 0) return `+${absStr} ₽`;
+      if (rounded < 0) return `-${absStr} ₽`;
+      return `0 ₽`;
+    }
+
+    function showToast(text, isError = false) {
+      const banner = document.getElementById("toastBanner");
+      const dot = document.getElementById("toastDot");
+      const label = document.getElementById("toastText");
+      label.textContent = text;
+      dot.className = `h-2.5 w-2.5 shrink-0 rounded-full ${isError ? "bg-rose-400" : "bg-emerald-400"}`;
+      banner.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 2800);
+    }
+
+    function setCurrency(curr) {
+      activeCurrency = curr;
+      const btnRub = document.getElementById("btnCurrRub");
+      const btnByn = document.getElementById("btnCurrByn");
+      if (curr === "RUB") {
+        btnRub.className = "rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-slate-900 shadow-xs transition";
+        btnByn.className = "rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900";
+        showToast("Валюта переключена на российские рубли (₽)");
+      } else {
+        btnByn.className = "rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-slate-900 shadow-xs transition";
+        btnRub.className = "rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900";
+        showToast("Валюта переключена на белорусские рубли (BYN)");
+      }
+      renderAllTables();
+    }
+
+    function getScenarioReport(weekKey) {
+      const clone = JSON.parse(JSON.stringify(BASE_REPORTS[weekKey]));
+      if (activeScenario === "penalty_spike") {
+        clone.skus["Карбюратор MS180"].penalty += 14500;
+        clone.skus["Карбюратор MS180"].issueRow = "Строка 149";
+        clone.skus["Карбюратор MS180"].issueNote = "Резкий штраф за обмер короба (+14 500 ₽)";
+        clone.auditRows.unshift({
+          sourceRow: "Строка 149",
+          sku: "Карбюратор MS180",
+          category: "penalty",
+          opName: "Штраф WB за занижение габаритов упаковки (коэффициент ×2.5)",
+          deductionAmt: 14500,
+          lineImpact: -14500,
+        });
+      } else if (activeScenario === "logistics_spike") {
+        clone.skus["Цепь 3/8 50зв"].logistics += 16800;
+        clone.skus["Цепь 3/8 50зв"].returned += 19;
+        clone.skus["Цепь 3/8 50зв"].issueRow = "Строка 304";
+        clone.skus["Цепь 3/8 50зв"].issueNote = "Волна возвратов + пересчёт логистики (+16 800 ₽)";
+        clone.auditRows.unshift({
+          sourceRow: "Строка 304",
+          sku: "Цепь 3/8 50зв",
+          category: "logistics_spike",
+          opName: "Скачок стоимости логистики и обратной доставки возвратов",
+          deductionAmt: 16800,
+          lineImpact: -16800,
+        });
+      }
+      return clone;
+    }
+
+    function applyScenario(scenarioKey) {
+      activeScenario = scenarioKey;
+      const mapBtn = {
+        base: "btnScenarioBase",
+        penalty_spike: "btnScenarioPenalty",
+        logistics_spike: "btnScenarioLogistics",
+      };
+      Object.entries(mapBtn).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        el.className =
+          k === scenarioKey
+            ? "scenario-btn rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition"
+            : "scenario-btn rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100";
+      });
+      renderAllTables();
+      if (scenarioKey === "penalty_spike") {
+        showToast("Сценарий: добавлен штраф за габариты — проверьте Карбюратор MS180");
+      } else if (scenarioKey === "logistics_spike") {
+        showToast("Сценарий: скачок логистики и возвратов по Цепи 3/8");
+      } else {
+        showToast("Возвращён базовый отчёт недели");
+      }
+    }
+
+    function selectWeek(weekKey) {
+      activeWeekKey = weekKey;
+      const btnCur = document.getElementById("tabWeekCurrent");
+      const btnPrev = document.getElementById("tabWeekPrev");
+
+      if (weekKey === "w_30_11") {
+        btnCur.className = "rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm transition";
+        btnPrev.className = "rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900";
+      } else {
+        btnPrev.className = "rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm transition";
+        btnCur.className = "rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900";
+      }
+
+      const rep = BASE_REPORTS[weekKey];
+      document.getElementById("activeReportTitle").textContent = rep.title;
+      document.getElementById("metaFilename").textContent = rep.filename;
+      document.getElementById("metaRows").textContent = rep.rowsCount;
+      document.getElementById("metaPrev").textContent = rep.prevLabel;
+
+      renderAllTables();
+    }
+
+    function setFilterMode(mode) {
+      filterMode = mode;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const isActive = btn.dataset.filter === mode;
+        btn.className = isActive
+          ? "filter-btn rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition"
+          : "filter-btn rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-200";
+      });
+      renderAllTables();
+    }
+
+    function clearSearch() {
+      document.getElementById("searchInput").value = "";
+      renderAllTables();
+    }
+
+    function updateSkuCost(sku, field, rawInputVal) {
+      const parsed = parseFloat(rawInputVal);
+      const safeActiveVal = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      const rubVal = convertToRub(safeActiveVal);
+      if (!skuCostsRub[sku]) {
+        skuCostsRub[sku] = { buy: 0, pack: 0 };
+      }
+      skuCostsRub[sku][field] = rubVal;
+      renderAllTables();
+    }
+
+    function resetCostsToDefault() {
+      skuCostsRub = JSON.parse(JSON.stringify(INITIAL_SKU_COSTS_RUB));
+      renderAllTables();
+      showToast("Себестоимость и упаковка возвращены к исходным значениям");
+    }
+
+    function buildActionRecommendation(s, netProfit, payout) {
+      const returnRate = s.sold > 0 ? s.returned / s.sold : 0;
+      const logShare = payout > 0 ? s.logistics / payout : 0;
+
+      if (s.penalty >= 5000) {
+        return {
+          badge: "Перемерить короб",
+          badgeClass: "bg-rose-100 text-rose-800",
+          text: "Крупный штраф за габариты — зафиксируйте фото замеров и оспорьте в поддержке WB.",
+        };
+      }
+      if (returnRate >= 0.1 || logShare >= 0.22) {
+        return {
+          badge: "Проверить карточку и цену",
+          badgeClass: "bg-amber-100 text-amber-900",
+          text: "Высокая доля возвратов и логистики съедает маржу — уточните совместимость в описании и поднимите цену на 7–10%.",
+        };
+      }
+      if (netProfit < 0) {
+        return {
+          badge: "Поднять цену / урезать рекламу",
+          badgeClass: "bg-rose-100 text-rose-800",
+          text: "Позиция ушла в минус после вычета удержаний и COGS — отключите неэффективные ставки продвижения.",
+        };
+      }
+      if (s.penalty > 0) {
+        return {
+          badge: "Проверить маркировку",
+          badgeClass: "bg-amber-100 text-amber-900",
+          text: "Есть штраф по КИЗ/упаковке — проверьте шаблон этикетки перед следующей поставкой.",
+        };
+      }
+      return {
+        badge: "В плюсе • держать остаток",
+        badgeClass: "bg-emerald-50 text-emerald-700",
+        text: "Здоровая юнит-экономика без критичных удержаний.",
+      };
+    }
+
+    function computeSkuMetrics(reportObj, skuName) {
+      const s = reportObj.skus[skuName];
+      const c = skuCostsRub[skuName] || { buy: 0, pack: 0 };
+      const unitCostRub = c.buy + c.pack;
+      const netUnits = Math.max(0, s.sold - s.returned);
+      const cogsRub = netUnits * unitCostRub;
+      const deductionsAllRub = s.logistics + s.storage + s.penalty + s.deduction;
+      const netProfitRub = s.payout - deductionsAllRub - cogsRub;
+      const hasPenaltyOrDeduction = s.penalty > 0 || s.deduction > 0 || s.logistics >= 5000;
+      const actionRec = buildActionRecommendation(s, netProfitRub, s.payout);
+
+      return {
+        sku: skuName,
+        sold: s.sold,
+        returned: s.returned,
+        buyCostRub: c.buy,
+        packCostRub: c.pack,
+        unitCostRub,
+        cogsRub,
+        payoutRub: s.payout,
+        logisticsRub: s.logistics,
+        storageRub: s.storage,
+        penaltyRub: s.penalty,
+        deductionRub: s.deduction,
+        deductionsAllRub,
+        netProfitRub,
+        isLoss: netProfitRub < 0,
+        hasPenaltyOrDeduction,
+        issueRow: s.issueRow,
+        issueNote: s.issueNote,
+        actionRec,
+      };
+    }
+
+    function computeReportTotals(reportObj) {
+      const skuNames = Object.keys(reportObj.skus);
+      let payoutSum = 0;
+      let logisticsSum = 0;
+      let storageSum = 0;
+      let penaltySum = 0;
+      let deductionSum = 0;
+      let cogsSum = 0;
+      let netProfitSum = 0;
+      let lossSkuCount = 0;
+
+      const skuMap = {};
+      skuNames.forEach((name) => {
+        const m = computeSkuMetrics(reportObj, name);
+        skuMap[name] = m;
+        payoutSum += m.payoutRub;
+        logisticsSum += m.logisticsRub;
+        storageSum += m.storageRub;
+        penaltySum += m.penaltyRub;
+        deductionSum += m.deductionRub;
+        cogsSum += m.cogsRub;
+        netProfitSum += m.netProfitRub;
+        if (m.isLoss) lossSkuCount += 1;
+      });
+
+      const deductionsAll = logisticsSum + storageSum + penaltySum + deductionSum;
+
+      return {
+        payoutSum,
+        logisticsSum,
+        storageSum,
+        penaltySum,
+        deductionSum,
+        deductionsAll,
+        cogsSum,
+        netProfitSum,
+        lossSkuCount,
+        totalSkuCount: skuNames.length,
+        skuMap,
+      };
+    }
+
+    function renderAllTables() {
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const activeRepObj = getScenarioReport(activeWeekKey);
+      const curTotals = computeReportTotals(activeRepObj);
+
+      let prevPayout = PRIOR_TO_23_11.payoutSum;
+      let prevDeductions = PRIOR_TO_23_11.deductionsAll;
+      let prevNetProfit = PRIOR_TO_23_11.netProfit;
+      let prevSkuMap = null;
+
+      if (activeWeekKey === "w_30_11") {
+        const prevTotals = computeReportTotals(BASE_REPORTS["w_23_11"]);
+        prevPayout = prevTotals.payoutSum;
+        prevDeductions = prevTotals.deductionsAll;
+        prevNetProfit = prevTotals.netProfitSum;
+        prevSkuMap = prevTotals.skuMap;
+      }
+
+      // KPI 1
+      document.getElementById("kpiPayout").textContent = formatMoney(curTotals.payoutSum);
+      const payoutDelta = curTotals.payoutSum - prevPayout;
+      const payoutPct = prevPayout ? ((payoutDelta / prevPayout) * 100).toFixed(1) : "0.0";
+      const deltaPayoutEl = document.getElementById("deltaPayout");
+      deltaPayoutEl.className = `mt-1.5 flex items-center gap-1.5 text-xs font-medium tabular-nums ${payoutDelta >= 0 ? "text-emerald-700" : "text-rose-700"}`;
+      deltaPayoutEl.innerHTML = `<span>${formatSignedMoney(payoutDelta)} (${payoutDelta >= 0 ? "+" : ""}${payoutPct}%)</span><span class="font-normal text-slate-400">к прошлой неделе</span>`;
+
+      // KPI 2
+      document.getElementById("kpiDeductions").textContent = formatMoney(curTotals.deductionsAll);
+      const dedDelta = curTotals.deductionsAll - prevDeductions;
+      const dedPct = prevDeductions ? ((dedDelta / prevDeductions) * 100).toFixed(1) : "0.0";
+      const deltaDedEl = document.getElementById("deltaDeductions");
+      deltaDedEl.className = `mt-1.5 flex items-center gap-1.5 text-xs font-medium tabular-nums ${dedDelta > 0 ? "text-rose-700" : "text-emerald-700"}`;
+      deltaDedEl.innerHTML = `<span>${formatSignedMoney(dedDelta)} (${dedDelta >= 0 ? "+" : ""}${dedPct}%)</span><span class="font-normal text-slate-400">к прошлой неделе</span>`;
+
+      document.getElementById("deductionsBreakdown").textContent =
+        `Логистика: ${formatMoney(curTotals.logisticsSum)} • Штрафы: ${formatMoney(curTotals.penaltySum)} • Удержания: ${formatMoney(curTotals.deductionSum)} • Хранение: ${formatMoney(curTotals.storageSum)}`;
+
+      // KPI 3
+      document.getElementById("kpiCogs").textContent = formatMoney(curTotals.cogsSum);
+      document.getElementById("deltaCogs").innerHTML =
+        `<span>Закупка + упаковка</span><span class="font-normal text-slate-400">по выкупленным шт</span>`;
+
+      // KPI 4
+      const netEl = document.getElementById("kpiNetProfit");
+      netEl.textContent = formatMoney(curTotals.netProfitSum);
+      netEl.className = `mt-2 text-2xl font-bold tracking-tight tabular-nums ${curTotals.netProfitSum < 0 ? "text-rose-700" : "text-emerald-700"}`;
+
+      const netDelta = curTotals.netProfitSum - prevNetProfit;
+      const netPct = prevNetProfit ? ((netDelta / Math.abs(prevNetProfit)) * 100).toFixed(1) : "0.0";
+      const deltaNetEl = document.getElementById("deltaNetProfit");
+      deltaNetEl.className = `mt-1.5 flex items-center gap-1.5 text-xs font-medium tabular-nums ${netDelta >= 0 ? "text-emerald-700" : "text-rose-700"}`;
+      deltaNetEl.innerHTML = `<span>${formatSignedMoney(netDelta)} (${netDelta >= 0 ? "+" : ""}${netPct}%)</span><span class="font-normal text-slate-400">к прошлой неделе</span>`;
+
+      const lossNoteEl = document.getElementById("lossSkuCountNote");
+      lossNoteEl.textContent = `Убыточных SKU в периоде: ${curTotals.lossSkuCount} из ${curTotals.totalSkuCount}`;
+      lossNoteEl.className = `mt-1 text-[11px] font-medium tabular-nums ${curTotals.lossSkuCount > 0 ? "text-rose-600" : "text-emerald-700"}`;
+
+      // Render SKU table
+      const skuRows = Object.values(curTotals.skuMap).filter((m) => {
+        if (filterMode === "loss" && !m.isLoss) return false;
+        if (filterMode === "issues" && !m.hasPenaltyOrDeduction) return false;
+        if (query) {
+          const hay = `${m.sku} ${m.issueRow} ${m.issueNote} ${m.actionRec.badge}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const skuTbody = document.getElementById("skuTableBody");
+      if (skuRows.length === 0) {
+        skuTbody.innerHTML = `<tr><td colspan="10" class="px-5 py-8 text-center text-sm text-slate-400">По заданному фильтру или запросу артикулы не найдены.</td></tr>`;
+      } else {
+        skuTbody.innerHTML = skuRows
+          .map((m) => {
+            const rowBg = m.isLoss ? "bg-rose-50/60 hover:bg-rose-50" : "hover:bg-slate-50/70";
+            const profitColor = m.isLoss ? "text-rose-700 font-bold" : "text-emerald-700 font-semibold";
+            const prevSkuProfit = prevSkuMap && prevSkuMap[m.sku] ? prevSkuMap[m.sku].netProfitRub : null;
+            const skuDeltaHtml =
+              prevSkuProfit !== null
+                ? `<span class="${m.netProfitRub - prevSkuProfit >= 0 ? "text-emerald-700" : "text-rose-700"} font-medium">${formatSignedMoney(m.netProfitRub - prevSkuProfit)}</span>`
+                : `<span class="text-slate-400">—</span>`;
+
+            const badgeHtml = m.isLoss
+              ? `<span class="ml-1.5 inline-flex items-center rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-800">МИНУС</span>`
+              : "";
+
+            const inputBuyDisplay =
+              activeCurrency === "BYN"
+                ? convertFromRub(m.buyCostRub).toFixed(2)
+                : Math.round(m.buyCostRub);
+            const inputPackDisplay =
+              activeCurrency === "BYN"
+                ? convertFromRub(m.packCostRub).toFixed(2)
+                : Math.round(m.packCostRub);
+            const stepAttr = activeCurrency === "BYN" ? "0.5" : "5";
+
+            return `
+              <tr class="${rowBg} transition-colors">
+                <td class="px-4 py-3 sm:px-5">
+                  <div class="font-semibold text-slate-900">${m.sku}${badgeHtml}</div>
+                  <div class="text-[11px] text-slate-400">Себест. ед.: ${formatMoney(m.unitCostRub)}</div>
+                </td>
+                <td class="px-3 py-3 text-right text-slate-700">
+                  <span class="font-semibold text-slate-900">${m.sold}</span>
+                  <span class="text-slate-400">/</span>
+                  <span class="${m.returned > 5 ? "font-semibold text-rose-600" : "text-slate-600"}">${m.returned}</span>
+                </td>
+                <td class="px-3 py-3 text-right">
+                  <input
+                    type="number"
+                    min="0"
+                    step="${stepAttr}"
+                    value="${inputBuyDisplay}"
+                    data-sku="${m.sku.replace(/"/g, "&quot;")}"
+                    data-field="buy"
+                    aria-label="Закупка ${m.sku}"
+                    onchange="handleCostInput(this)"
+                    class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-xs font-medium text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+                  />
+                </td>
+                <td class="px-3 py-3 text-right">
+                  <input
+                    type="number"
+                    min="0"
+                    step="${stepAttr}"
+                    value="${inputPackDisplay}"
+                    data-sku="${m.sku.replace(/"/g, "&quot;")}"
+                    data-field="pack"
+                    aria-label="Упаковка ${m.sku}"
+                    onchange="handleCostInput(this)"
+                    class="w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right text-xs font-medium text-slate-900 tabular-nums focus:border-indigo-500 focus:outline-none"
+                  />
+                </td>
+                <td class="px-3 py-3 text-right font-medium text-slate-800">${formatMoney(m.payoutRub)}</td>
+                <td class="px-3 py-3 text-right font-medium text-rose-700">${formatMoney(m.deductionsAllRub)}</td>
+                <td class="px-3 py-3 text-right text-slate-700">${formatMoney(m.cogsRub)}</td>
+                <td class="px-3 py-3 text-right ${profitColor}">${formatMoney(m.netProfitRub)}</td>
+                <td class="px-3 py-3 text-right">${skuDeltaHtml}</td>
+                <td class="px-4 py-3 sm:px-5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="focusRowInSearch('${m.issueRow.replace(/[^0-9]/g, "")}')"
+                      class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50"
+                    >
+                      ${m.issueRow}
+                    </button>
+                    <span class="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${m.actionRec.badgeClass}">
+                      ${m.actionRec.badge}
+                    </span>
+                  </div>
+                  <div class="mt-1 text-[11px] text-slate-500">${m.actionRec.text}</div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      // Render Source-Row Audit table
+      const auditFiltered = activeRepObj.auditRows.filter((item) => {
+        if (filterMode === "loss") {
+          const skuMetrics = curTotals.skuMap[item.sku];
+          if (!skuMetrics || !skuMetrics.isLoss) return false;
+        }
+        if (query) {
+          const hay = `${item.sourceRow} ${item.sku} ${item.opName}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("auditRowCounter").textContent = `${auditFiltered.length} строк`;
+      const auditTbody = document.getElementById("auditTableBody");
+      if (auditFiltered.length === 0) {
+        auditTbody.innerHTML = `<tr><td colspan="5" class="px-5 py-6 text-center text-slate-400">Нет совпадений в реестре списаний.</td></tr>`;
+      } else {
+        auditTbody.innerHTML = auditFiltered
+          .map((item) => {
+            let pillClass = "bg-amber-50 text-amber-800 ring-amber-600/20";
+            let pillLabel = "Удержание";
+            if (item.category === "penalty") {
+              pillClass = "bg-rose-50 text-rose-800 ring-rose-600/20";
+              pillLabel = "Штраф";
+            } else if (item.category === "logistics_spike") {
+              pillClass = "bg-orange-50 text-orange-800 ring-orange-600/20";
+              pillLabel = "Логистика";
+            } else if (item.category === "return") {
+              pillClass = "bg-purple-50 text-purple-800 ring-purple-600/20";
+              pillLabel = "Возврат";
+            }
+
+            return `
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3 sm:px-5">
+                  <span class="rounded-md bg-slate-100 px-2 py-1 font-semibold text-slate-900">${item.sourceRow}</span>
+                </td>
+                <td class="px-3 py-3 font-medium text-slate-800">${item.sku}</td>
+                <td class="px-3 py-3">
+                  <span class="mr-1.5 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${pillClass}">${pillLabel}</span>
+                  <span class="text-slate-700">${item.opName}</span>
+                </td>
+                <td class="px-3 py-3 text-right font-semibold text-rose-700">${formatMoney(item.deductionAmt)}</td>
+                <td class="px-4 py-3 text-right font-bold text-rose-700 sm:px-5">${formatMoney(item.lineImpact)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      updateTelegramDigestPreview(activeRepObj, curTotals, netDelta);
+    }
+
+    function handleCostInput(el) {
+      const sku = el.dataset.sku;
+      const field = el.dataset.field;
+      updateSkuCost(sku, field, el.value);
+    }
+
+    function focusRowInSearch(rowNum) {
+      if (!rowNum) return;
+      document.getElementById("searchInput").value = rowNum;
+      renderAllTables();
+      showToast(`Отфильтровано по строке Excel №${rowNum}`);
+    }
+
+    function updateTelegramDigestPreview(repObj, curTotals, netDelta) {
+      const lossList = Object.values(curTotals.skuMap)
+        .filter((m) => m.isLoss)
+        .map((m) => `• ${m.sku}: ${formatMoney(m.netProfitRub)} (${m.issueRow} — ${m.actionRec.badge})`);
+
+      const topDeduction = repObj.auditRows[0];
+      const text = [
+        `📊 Сверка выплат WB — ${repObj.tabLabel} (${activeCurrency})`,
+        `Файл: ${repObj.filename} (${repObj.rowsCount} строк)`,
+        ``,
+        `💰 К перечислению: ${formatMoney(curTotals.payoutSum)}`,
+        `📉 Удержания / логистика / штрафы / хранение: ${formatMoney(curTotals.deductionsAll)}`,
+        `📦 Себестоимость (COGS): ${formatMoney(curTotals.cogsSum)}`,
+        `✅ Расчётная чистая прибыль: ${formatMoney(curTotals.netProfitSum)} (${formatSignedMoney(netDelta)} к прош. нед.)`,
+        ``,
+        lossList.length
+          ? `⚠️ Требуют внимания (в минусе):\n${lossList.join("\n")}`
+          : `✅ Убыточных SKU по текущей себестоимости нет`,
+        topDeduction
+          ? `\n🔎 Крупное списание: ${topDeduction.sourceRow} (${topDeduction.sku}) — ${formatMoney(topDeduction.deductionAmt)}`
+          : ``,
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      document.getElementById("tgDigestPreview").textContent = text;
+    }
+
+    function copyTelegramDigest() {
+      const digestText = document.getElementById("tgDigestPreview").textContent || "";
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(digestText).then(
+          () => showToast("Текст Telegram-сводки скопирован в буфер обмена"),
+          () => fallbackCopy(digestText)
+        );
+      } else {
+        fallbackCopy(digestText);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "absolute";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Текст Telegram-сводки скопирован в буфер обмена");
+      } catch (err) {
+        showToast("Не удалось скопировать текст", true);
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function exportSummaryCsv() {
+      const activeRepObj = getScenarioReport(activeWeekKey);
+      const curTotals = computeReportTotals(activeRepObj);
+      const headers = [
+        "period",
+        "currency",
+        "sku",
+        "units_sold",
+        "units_returned",
+        "unit_buy_cost",
+        "unit_pack_cost",
+        "payout",
+        "logistics",
+        "storage",
+        "penalties",
+        "deductions",
+        "cogs",
+        "net_profit",
+        "source_row_ref",
+        "recommended_action",
+      ];
+
+      const fmtNum = (rub) =>
+        activeCurrency === "BYN" ? convertFromRub(rub).toFixed(2) : Math.round(rub).toString();
+
+      const lines = [headers.join(";")];
+      Object.values(curTotals.skuMap).forEach((m) => {
+        const rowCells = [
+          `"${activeRepObj.tabLabel}"`,
+          `"${activeCurrency}"`,
+          `"${m.sku}"`,
+          m.sold,
+          m.returned,
+          fmtNum(m.buyCostRub),
+          fmtNum(m.packCostRub),
+          fmtNum(m.payoutRub),
+          fmtNum(m.logisticsRub),
+          fmtNum(m.storageRub),
+          fmtNum(m.penaltyRub),
+          fmtNum(m.deductionRub),
+          fmtNum(m.cogsRub),
+          fmtNum(m.netProfitRub),
+          `"${m.issueRow}"`,
+          `"${m.actionRec.badge}: ${m.actionRec.text}"`,
+        ];
+        lines.push(rowCells.join(";"));
+      });
+
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `wb_sverka_${activeRepObj.id}_${activeCurrency.toLowerCase()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Скачан файл wb_sverka_${activeRepObj.id}_${activeCurrency.toLowerCase()}.csv`);
+    }
+
+    // Initial render
+    renderAllTables();
+  </script>
+</body>
+</html>

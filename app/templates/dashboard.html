@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WB Рентген + Анти-штраф + Симулятор акций</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; margin: 0; padding: 20px; background: #f3f4f6; color: #111827; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    h2 { margin: 0 0 10px; font-size: 17px; }
+    h3 { margin: 16px 0 8px; font-size: 14px; color: #374151; }
+    .sub { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .kpi { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; }
+    .kpi .label { font-size: 12px; color: #6b7280; }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .neg { color: #b91c1c; }
+    .pos { color: #15803d; }
+    .warn { color: #b45309; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-enter { background: #dcfce7; color: #166534; }
+    .b-caution { background: #fef3c7; color: #92400e; }
+    .b-skip { background: #fee2e2; color: #991b1b; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    th, td { border: 1px solid #e5e7eb; padding: 7px 9px; text-align: left; }
+    th { background: #f9fafb; font-weight: 600; }
+    input, select, button { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; }
+    button { background: #111827; color: #fff; cursor: pointer; border: none; font-weight: 600; }
+    button:hover { background: #374151; }
+    .btn-sec { background: #fff; color: #111827; border: 1px solid #d1d5db; }
+    .btn-sec:hover { background: #f3f4f6; }
+    .msg { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
+    .row-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; white-space: pre-wrap; font-size: 12px; line-height: 1.5; margin: 8px 0 0; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+    .pill-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill-nav a { text-decoration: none; background: #fff; border: 1px solid #d1d5db; color: #111827; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill-nav a:hover { background: #111827; color: #fff; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>WB Финансовый контролёр (Ядро 4-в-1 + Симулятор акций)</h1>
+  <div class="sub">
+    Ядро MVP v1: Рентген выплат (№1) · Анти-штраф и претензия (№2) · Возвраты и покатушки (№8) · Хранение/неликвид (№5) — плюс Модуль №4 (Симулятор акций WB)
+  </div>
+
+  <div class="pill-nav">
+    <a href="#sec-xray">№1 Рентген выплат</a>
+    <a href="#sec-antipenalty">№2 Анти-штраф и претензия WB</a>
+    <a href="#sec-returns-storage">№8 Возвраты + №5 Хранение</a>
+    <a href="#sec-promo">№4 Симулятор акций WB</a>
+    <a href="#sec-costs">База себестоимости (sku_costs)</a>
+  </div>
+
+  {% if message %}
+  <div class="msg">{{ message }}</div>
+  {% endif %}
+
+  <!-- ЗАГРУЗКА ЕЖЕНЕДЕЛЬНОГО ОТЧЁТА WB -->
+  <div class="card">
+    <h2>Загрузка еженедельного отчёта WB (.xlsx)</h2>
+    <div class="row-form" style="margin-bottom: 10px;">
+      <form method="get" action="/" class="row-form">
+        <label>Отчёт:</label>
+        <select name="report_id" onchange="this.form.submit()">
+          {% for r in reports %}
+          <option value="{{ r.id }}" {% if r.id == selected_report_id %}selected{% endif %}>
+            #{{ r.id }} — {{ r.filename }} ({{ r.period_label or 'без периода' }}, строк: {{ r.rows_total }})
+          </option>
+          {% endfor %}
+          {% if not reports %}
+          <option value="">Отчётов пока нет</option>
+          {% endif %}
+        </select>
+      </form>
+      {% if selected_report_id and summary and summary.status == 'parsed' %}
+      <a href="/export/{{ selected_report_id }}.csv" style="font-size:13px;font-weight:600;">Скачать сводку CSV</a>
+      {% endif %}
+    </div>
+
+    <form method="post" action="/upload-report" enctype="multipart/form-data" class="row-form">
+      <input type="file" name="file" accept=".xlsx" required>
+      <input type="text" name="period_label" placeholder="Период (напр. 2026-12-01..2026-12-07)">
+      <button type="submit">Загрузить и разобрать (4 модуля)</button>
+    </form>
+  </div>
+
+  {% if summary and summary.status == 'parsed' %}
+  <!-- МОДУЛЬ №1: РЕНТГЕН ВЫПЛАТ -->
+  <div class="card" id="sec-xray">
+    <h2>№1. Рентген выплат и удержаний — {{ summary.filename }} ({{ summary.period_label or 'без периода' }})</h2>
+    <div class="grid">
+      <div class="kpi"><div class="label">К перечислению (выплаты)</div><div class="val">{{ "%.2f"|format(summary.totals.payout_sum) }}</div></div>
+      <div class="kpi"><div class="label">Логистика</div><div class="val neg">{{ "%.2f"|format(summary.totals.logistics_sum) }}</div></div>
+      <div class="kpi"><div class="label">Хранение</div><div class="val neg">{{ "%.2f"|format(summary.totals.storage_sum) }}</div></div>
+      <div class="kpi"><div class="label">Штрафы</div><div class="val neg">{{ "%.2f"|format(summary.totals.penalty_sum) }}</div></div>
+      <div class="kpi"><div class="label">Прочие удержания</div><div class="val neg">{{ "%.2f"|format(summary.totals.deduction_sum) }}</div></div>
+      <div class="kpi"><div class="label">Себестоимость (COGS)</div><div class="val">{{ "%.2f"|format(summary.totals.cogs_sum) }}</div></div>
+      <div class="kpi">
+        <div class="label">Чистая прибыль</div>
+        <div class="val {% if summary.totals.est_net_profit_sum < 0 %}neg{% else %}pos{% endif %}">
+          {{ "%.2f"|format(summary.totals.est_net_profit_sum) }}
+        </div>
+      </div>
+    </div>
+
+    <h3>Сводка по артикулам (SKU)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>SKU</th><th>Продано</th><th>Возвр.</th><th>Выплаты</th><th>Логистика</th>
+          <th>Хранение</th><th>Штрафы</th><th>Удержания</th><th>COGS</th><th>Прибыль</th><th>Ключевая строка</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sku_table %}
+        <tr>
+          <td><strong>{{ s.sku }}</strong></td>
+          <td>{{ s.units_sold }}</td>
+          <td>{{ s.units_returned }}</td>
+          <td>{{ "%.2f"|format(s.payout_total) }}</td>
+          <td>{{ "%.2f"|format(s.logistics_total) }}</td>
+          <td>{{ "%.2f"|format(s.storage_total) }}</td>
+          <td class="neg">{{ "%.2f"|format(s.penalties_total) }}</td>
+          <td class="neg">{{ "%.2f"|format(s.deductions_total) }}</td>
+          <td>{{ "%.2f"|format(s.cogs_total) }}</td>
+          <td class="{% if s.net_profit_total < 0 %}neg{% else %}pos{% endif %}"><strong>{{ "%.2f"|format(s.net_profit_total) }}</strong></td>
+          <td>{{ s.top_issue_note or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if tg_digest %}
+    <h3>Готовый Telegram-дайджест</h3>
+    <pre>{{ tg_digest }}</pre>
+    {% endif %}
+  </div>
+
+  {% if core_audit %}
+  <!-- МОДУЛЬ №2: АНТИ-ШТРАФ И ПРЕТЕНЗИЯ В WB -->
+  <div class="card" id="sec-antipenalty">
+    <h2>№2. Анти-штраф по габаритам и скачкам логистики (крючок на аудит)</h2>
+    <div class="grid">
+      <div class="kpi"><div class="label">Строк со штрафами</div><div class="val neg">{{ core_audit.anti_penalty.penalty_count }}</div></div>
+      <div class="kpi"><div class="label">Скачков логистики (&gt;1.6x нормы)</div><div class="val warn">{{ core_audit.anti_penalty.logistics_spike_count }}</div></div>
+      <div class="kpi"><div class="label">Предварительно к проверке/возврату</div><div class="val neg">{{ "%.2f"|format(core_audit.anti_penalty.total_claimable) }}</div></div>
+    </div>
+
+    {% if core_audit.anti_penalty.penalty_rows %}
+    <h3>Штрафы по строкам Excel</h3>
+    <table>
+      <thead><tr><th>Строка Excel</th><th>SKU</th><th>Операция</th><th>Сумма</th><th>Что делать</th></tr></thead>
+      <tbody>
+        {% for p in core_audit.anti_penalty.penalty_rows %}
+        <tr>
+          <td><strong>Строка {{ p.source_row }}</strong></td>
+          <td>{{ p.sku }}</td>
+          <td>{{ p.op_raw_type }}</td>
+          <td class="neg"><strong>{{ "%.2f"|format(p.amount) }}</strong></td>
+          <td>{{ p.action }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    {% if core_audit.anti_penalty.logistics_spike_rows %}
+    <h3>Аномальные скачки логистики</h3>
+    <table>
+      <thead><tr><th>Строка Excel</th><th>SKU</th><th>Факт / шт</th><th>Медиана SKU / шт</th><th>Оценка переплаты</th></tr></thead>
+      <tbody>
+        {% for l in core_audit.anti_penalty.logistics_spike_rows %}
+        <tr>
+          <td><strong>Строка {{ l.source_row }}</strong></td>
+          <td>{{ l.sku }}</td>
+          <td class="neg">{{ "%.2f"|format(l.log_per_unit) }}</td>
+          <td>{{ "%.2f"|format(l.baseline_per_unit) }}</td>
+          <td class="neg"><strong>{{ "%.2f"|format(l.estimated_overpay) }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    <h3>Черновик претензии в поддержку WB</h3>
+    <pre>{{ core_audit.anti_penalty.claim_draft }}</pre>
+  </div>
+
+  <!-- МОДУЛИ №8 И №5: ВОЗВРАТЫ + ХРАНЕНИЕ -->
+  <div class="split" id="sec-returns-storage">
+    <div class="card">
+      <h2>№8. Детектор возвратов и «покатушек»</h2>
+      <div class="sub">
+        Общий % возвратов: <strong>{{ core_audit.returns_detector.overall_return_rate_pct }}%</strong> |
+        Оценка потерь на логистике возвратов: <strong class="neg">{{ "%.2f"|format(core_audit.returns_detector.total_return_logistics_loss) }}</strong>
+      </div>
+      <table>
+        <thead><tr><th>SKU</th><th>Продано/Возвр.</th><th>% возвр.</th><th>Потери лог.</th><th>Действие</th></tr></thead>
+        <tbody>
+          {% for r in core_audit.returns_detector.alerts %}
+          <tr>
+            <td><strong>{{ r.sku }}</strong></td>
+            <td>{{ r.units_sold }} / <span class="neg">{{ r.units_returned }}</span></td>
+            <td class="neg"><strong>{{ r.return_rate_pct }}%</strong></td>
+            <td class="neg">{{ "%.2f"|format(r.est_return_log_loss) }}</td>
+            <td>{{ r.recommendation }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Аномалий по возвратам (&gt;=10%) не найдено.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>№5. Аудитор платного хранения (Анти-неликвид)</h2>
+      <div class="sub">
+        Всего за хранение: <strong class="neg">{{ "%.2f"|format(core_audit.storage_auditor.total_storage) }}</strong> |
+        Неликвидных SKU (0 продаж): <strong class="neg">{{ core_audit.storage_auditor.deadstock_count }}</strong>
+      </div>
+      <table>
+        <thead><tr><th>SKU</th><th>Статус</th><th>Хранение</th><th>Доля в выплатах</th><th>Действие</th></tr></thead>
+        <tbody>
+          {% for a in core_audit.storage_auditor.alerts %}
+          <tr>
+            <td><strong>{{ a.sku }}</strong></td>
+            <td><span class="badge b-skip">{{ a.status_label }}</span></td>
+            <td class="neg"><strong>{{ "%.2f"|format(a.storage_total) }}</strong></td>
+            <td>{{ a.storage_share_pct }}%</td>
+            <td>{{ a.recommendation }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">Позиций с избыточным хранением не найдено.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <!-- МОДУЛЬ 2 (УБИЙЦА CHURN): №4 СИМУЛЯТОР АКЦИЙ WB -->
+  <div class="card" id="sec-promo">
+    <h2>№4. Симулятор акций WB («Заходить или нет?»)</h2>
+    <div class="sub">
+      Загрузите стандартный Excel-файл акции из кабинета WB. Система сама подтянет себестоимость из <code>sku_costs</code> и фактическую логистику из последнего отчёта WB.
+    </div>
+
+    <form method="post" action="/promo/simulate" enctype="multipart/form-data" class="row-form" style="margin-bottom: 12px;">
+      <input type="hidden" name="report_id" value="{{ selected_report_id or '' }}">
+      <input type="file" name="file" accept=".xlsx" required>
+      <label>Комиссия WB %:</label><input type="text" name="default_commission_pct" value="22" style="width:55px;">
+      <label>Налог %:</label><input type="text" name="tax_pct" value="6" style="width:50px;">
+      <label>Мин. маржа %:</label><input type="text" name="min_margin_pct" value="10" style="width:55px;">
+      <label>Логистика по умолч.:</label><input type="text" name="default_logistics_rub" value="85" style="width:60px;">
+      <button type="submit">Проверить акцию WB</button>
+    </form>
+
+    {% if promo_sim %}
+    <div class="row-form" style="margin-bottom: 10px;">
+      <span class="badge b-enter">ЗАХОДИТЬ: {{ promo_sim.enter_count }}</span>
+      <span class="badge b-caution">НА ГРАНИ / НЕТ COGS: {{ promo_sim.caution_count }}</span>
+      <span class="badge b-skip">ПРОПУСТИТЬ (МИНУС): {{ promo_sim.skip_count }}</span>
+      <a href="/promo/export/{{ promo_sim.id }}.xlsx?only_enter=1" style="font-size:13px;font-weight:600;">Скачать очищенный XLSX (только ЗАХОДИТЬ)</a>
+      <a href="/promo/export/{{ promo_sim.id }}.xlsx?only_enter=0" style="font-size:13px;">Скачать полный разбор XLSX</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Строка</th><th>SKU</th><th>Цена сейчас</th><th>Цена акции</th><th>Себест.</th>
+          <th>Логистика</th><th>Прибыль сейчас</th><th>Прибыль в акции</th><th>Маржа %</th>
+          <th>Безубыток / Мин. цена</th><th>Вердикт</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in promo_sim['items'] %}
+        <tr>
+          <td>{{ item.source_row }}</td>
+          <td><strong>{{ item.sku }}</strong></td>
+          <td>{{ "%.2f"|format(item.current_price) }}</td>
+          <td><strong>{{ "%.2f"|format(item.promo_price) }}</strong> (-{{ item.discount_pct }}%)</td>
+          <td>{{ "%.2f"|format(item.unit_cost) }}</td>
+          <td>{{ "%.2f"|format(item.logistics_unit) }} <span style="font-size:11px;color:#6b7280;">({{ item.logistics_source }})</span></td>
+          <td>{{ "%.2f"|format(item.cur_profit) }}</td>
+          <td class="{% if item.promo_profit <= 0 %}neg{% else %}pos{% endif %}"><strong>{{ "%.2f"|format(item.promo_profit) }}</strong></td>
+          <td>{{ item.promo_margin_pct }}%</td>
+          <td>{{ "%.2f"|format(item.breakeven_price) }} / {{ "%.2f"|format(item.recommended_min_price) }}</td>
+          <td>
+            <span class="badge {% if item.verdict_code == 'enter' %}b-enter{% elif item.verdict_code == 'skip' %}b-skip{% else %}b-caution{% endif %}">
+              {{ item.verdict }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+
+  <!-- ОБЩАЯ БАЗА СЕБЕСТОИМОСТИ -->
+  <div class="card" id="sec-costs">
+    <h2>База себестоимости по артикулам (<code>sku_costs</code>)</h2>
+    <div class="sub">Общая таблица для «Рентгена выплат» и «Симулятора акций WB».</div>
+    <form method="post" action="/sku-cost" class="row-form" style="margin-bottom: 10px;">
+      <input type="hidden" name="report_id" value="{{ selected_report_id or '' }}">
+      <input type="text" name="sku" placeholder="Артикул (SKU)" required>
+      <input type="text" name="cost_price" placeholder="Закупка" value="0" style="width:90px;">
+      <input type="text" name="packaging_cost" placeholder="Упаковка" value="0" style="width:90px;">
+      <input type="text" name="extra_unit_cost" placeholder="Доп. расход" value="0" style="width:95px;">
+      <button type="submit">Сохранить и пересчитать</button>
+    </form>
+
+    <form method="post" action="/upload-costs" enctype="multipart/form-data" class="row-form">
+      <input type="hidden" name="report_id" value="{{ selected_report_id or '' }}">
+      <input type="file" name="file" accept=".csv,.txt" required>
+      <button type="submit" class="btn-sec">Импортировать CSV (sku;cost_price;packaging_cost;extra_unit_cost)</button>
+    </form>
+
+    <table>
+      <thead><tr><th>SKU</th><th>Закупка</th><th>Упаковка</th><th>Доп. расход</th><th>Итого за шт</th></tr></thead>
+      <tbody>
+        {% for c in sku_costs %}
+        <tr>
+          <td><strong>{{ c.sku }}</strong></td>
+          <td>{{ "%.2f"|format(c.cost_price) }}</td>
+          <td>{{ "%.2f"|format(c.packaging_cost) }}</td>
+          <td>{{ "%.2f"|format(c.extra_unit_cost) }}</td>
+          <td><strong>{{ "%.2f"|format(c.total_unit_cost) }}</strong></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">Себестоимость пока не задана.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
