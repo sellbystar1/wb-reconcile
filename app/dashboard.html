@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Рентген выплат и удержаний WB — Кабинет селлера</title>
+  <script type="text/javascript" src="/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=OWHA7NLha6aHZA3u4CVQD8Iy9TtBWHJe6Mej5T92YpRl2kryvJUifAGE2o1-u2tdbpIeH4Evx3_079H_pOeKCtHJp_zTrOqwPaUy-UXQCioUVmUJApS9uN-Gd4U2tn4fx6lVq27dokYshpd_Ntdpv-b3RLIMuBN8IeqXL85kjtN6tDMx0hYo9ln7ejXr79Thfaeq24ehlQXc9jgD3uHd-1BkL4DoIcXCKBCWFd_5qIOxcqpw1a9SSKzyX_jHqHUI1LZLu0Hw_pKioETTIvxPC2NAtAkNHaT_Iot9SRWHcZ6iP5_sSH_Ie5Z1Gn4ZkGkT" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMU1ETm1PRE00WmpNNU9EZ3hPREpoTURBd05qWXlObUUyTW1Jd016WmtaVEF4TnpVek5UQmpZekF3TVRreU0yWVNDeElIRU9ITW5JUGZEeGdCJmZpbGVuYW1lPWRhc2hib2FyZC5odG1sJm9waT0xMDMxMzUwNTA"/><script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .scroll-thin::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <!-- Toast notification -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden max-w-md rounded-xl border border-slate-200 bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl">
+    <div class="flex items-center gap-2.5">
+      <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-400"></span>
+      <span id="toastText">Скопировано</span>
+    </div>
+  </div>
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+              Рентген выплат и удержаний WB
+            </h1>
+            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+              Ядро 4-в-1 + Симулятор акций
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Сверка детализации WB: чистая прибыль, штрафы со ссылкой на строки Excel, возвраты, хранение и расчёт акций
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Navigation & Export -->
+      <div class="flex flex-wrap items-center gap-2">
+        <nav class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <a href="#sec-xray" class="rounded-xl bg-slate-100 px-3 py-1.5 text-slate-700 transition hover:bg-slate-200">№1 Рентген</a>
+          <a href="#sec-antipenalty" class="rounded-xl bg-slate-100 px-3 py-1.5 text-slate-700 transition hover:bg-slate-200">№2 Анти-штраф</a>
+          <a href="#sec-returns-storage" class="rounded-xl bg-slate-100 px-3 py-1.5 text-slate-700 transition hover:bg-slate-200">№8+№5 Возвраты/Хранение</a>
+          <a href="#sec-promo" class="rounded-xl bg-indigo-50 px-3 py-1.5 text-indigo-700 transition hover:bg-indigo-100">№4 Акции WB</a>
+          <a href="#sec-costs" class="rounded-xl bg-slate-100 px-3 py-1.5 text-slate-700 transition hover:bg-slate-200">Себестоимость</a>
+        </nav>
+        {% if selected_report_id and summary and summary.status == 'parsed' %}
+        <a href="/export/{{ selected_report_id }}.csv" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Скачать CSV</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    {% if message %}
+    <div class="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 shadow-xs">
+      <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>
+      <span>{{ message }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Top Row: Report Selector & Upload New XLSX -->
+    <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <!-- Report Selector -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:col-span-6">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Загруженные отчёты WB</span>
+        <h2 class="mt-0.5 text-base font-bold text-slate-900">Выбор отчётного периода</h2>
+
+        <form method="get" action="/" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <select name="report_id" onchange="this.form.submit()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+            {% for r in reports %}
+            <option value="{{ r.id }}" {% if r.id == selected_report_id %}selected{% endif %}>
+              #{{ r.id }} — {{ r.filename }} ({{ r.period_label or 'без периода' }}, строк: {{ r.rows_total }})
+            </option>
+            {% endfor %}
+            {% if not reports %}
+            <option value="">Отчётов пока нет — загрузите первый .xlsx справа</option>
+            {% endif %}
+          </select>
+        </form>
+
+        {% if summary and summary.status == 'parsed' %}
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>Файл: <strong class="font-medium text-slate-800">{{ summary.filename }}</strong></span>
+            <span>Строк: <strong class="font-medium text-slate-800 tabular-nums">{{ summary.rows_total }}</strong></span>
+            {% if comparison %}
+            <span>Дельта к пр. нед.:
+              <strong class="tabular-nums {% if comparison.profit_delta >= 0 %}text-emerald-700{% else %}text-rose-700{% endif %}">
+                {{ "%+.2f"|format(comparison.profit_delta) }} ₽
+              </strong>
+            </span>
+            {% endif %}
+          </div>
+          <span class="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
+            Строки Excel сверены
+          </span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Upload New Report -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:col-span-6">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Новый разбор</span>
+        <h2 class="mt-0.5 text-base font-bold text-slate-900">Загрузить еженедельный отчёт WB (.xlsx)</h2>
+        <p class="mt-1 text-xs text-slate-500">
+          Выгрузите детализацию из кабинета WB (Финансовые отчёты → Детализация → Скачать Excel).
+        </p>
+
+        <form method="post" action="/upload-report" enctype="multipart/form-data" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <input type="file" name="file" accept=".xlsx" required class="block w-full text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100" />
+          <input type="text" name="period_label" placeholder="Период (опц.)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none sm:w-40" />
+          <button type="submit" class="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
+            Разобрать
+          </button>
+        </form>
+      </div>
+    </section>
+
+    {% if summary and summary.status == 'parsed' %}
+    <!-- MODULE 1: KPI Cards -->
+    <section id="sec-xray" class="space-y-6">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <!-- KPI 1: Payouts -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">К перечислению (WB)</span>
+          <div class="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{{ "%.2f"|format(summary.totals.payout_sum) }} ₽</div>
+          <div class="mt-1.5 text-xs text-slate-500">Период: {{ summary.period_label or 'не указан' }}</div>
+        </div>
+
+        <!-- KPI 2: All Deductions -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Удержания, штрафы и логистика</span>
+          <div class="mt-2 text-2xl font-bold tracking-tight text-rose-700 tabular-nums">{{ "%.2f"|format(summary.totals.total_deductions_and_fees) }} ₽</div>
+          <p class="mt-1.5 text-[11px] text-slate-500 tabular-nums">
+            Логистика: {{ "%.0f"|format(summary.totals.logistics_sum) }} • Штрафы: {{ "%.0f"|format(summary.totals.penalty_sum) }} • Удерж.: {{ "%.0f"|format(summary.totals.deduction_sum) }} • Хран.: {{ "%.0f"|format(summary.totals.storage_sum) }}
+          </p>
+        </div>
+
+        <!-- KPI 3: COGS -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Себестоимость (COGS)</span>
+          <div class="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{{ "%.2f"|format(summary.totals.cogs_sum) }} ₽</div>
+          <div class="mt-1.5 text-xs text-slate-500">Из вашей базы <code class="rounded bg-slate-100 px-1 py-0.5 text-[11px]">sku_costs</code></div>
+        </div>
+
+        <!-- KPI 4: Net Profit -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Расчётная чистая прибыль</span>
+          <div class="mt-2 text-2xl font-bold tracking-tight tabular-nums {% if summary.totals.est_net_profit_sum < 0 %}text-rose-700{% else %}text-emerald-700{% endif %}">
+            {{ "%.2f"|format(summary.totals.est_net_profit_sum) }} ₽
+          </div>
+          {% if comparison %}
+          <div class="mt-1.5 text-xs font-medium tabular-nums {% if comparison.profit_delta >= 0 %}text-emerald-700{% else %}text-rose-700{% endif %}">
+            {{ "%+.2f"|format(comparison.profit_delta) }} ₽ <span class="font-normal text-slate-400">к прошлой неделе</span>
+          </div>
+          {% else %}
+          <div class="mt-1.5 text-xs text-slate-500">С учётом всех списаний и COGS</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- SKU Summary Table -->
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-4 py-4 sm:px-6">
+          <h2 class="text-base font-bold text-slate-900">№1. Сверка по артикулам (SKU)</h2>
+          <p class="text-xs text-slate-500">Отсортировано от самых убыточных к прибыльным, чтобы сразу видеть утечки маржи.</p>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-3 sm:px-5">SKU</th>
+                <th class="px-3 py-3 text-right">Прод / Возвр</th>
+                <th class="px-3 py-3 text-right">Выплаты</th>
+                <th class="px-3 py-3 text-right">Логистика</th>
+                <th class="px-3 py-3 text-right">Хранение</th>
+                <th class="px-3 py-3 text-right">Штрафы</th>
+                <th class="px-3 py-3 text-right">Удержания</th>
+                <th class="px-3 py-3 text-right">COGS</th>
+                <th class="px-3 py-3 text-right">Прибыль</th>
+                <th class="px-4 py-3 sm:px-5">Ключевая строка Excel</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white tabular-nums">
+              {% for s in sku_table %}
+              <tr class="{% if s.net_profit_total < 0 %}bg-rose-50/50 hover:bg-rose-50{% else %}hover:bg-slate-50/70{% endif %}">
+                <td class="px-4 py-3 font-semibold text-slate-900 sm:px-5">
+                  {{ s.sku }}
+                  {% if s.net_profit_total < 0 %}
+                  <span class="ml-1 inline-flex rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-800">МИНУС</span>
+                  {% endif %}
+                </td>
+                <td class="px-3 py-3 text-right">{{ s.units_sold }} / <span class="{% if s.units_returned > 0 %}font-semibold text-rose-600{% endif %}">{{ s.units_returned }}</span></td>
+                <td class="px-3 py-3 text-right font-medium">{{ "%.2f"|format(s.payout_total) }}</td>
+                <td class="px-3 py-3 text-right">{{ "%.2f"|format(s.logistics_total) }}</td>
+                <td class="px-3 py-3 text-right">{{ "%.2f"|format(s.storage_total) }}</td>
+                <td class="px-3 py-3 text-right text-rose-700">{{ "%.2f"|format(s.penalties_total) }}</td>
+                <td class="px-3 py-3 text-right text-rose-700">{{ "%.2f"|format(s.deductions_total) }}</td>
+                <td class="px-3 py-3 text-right text-slate-600">{{ "%.2f"|format(s.cogs_total) }}</td>
+                <td class="px-3 py-3 text-right font-bold {% if s.net_profit_total < 0 %}text-rose-700{% else %}text-emerald-700{% endif %}">
+                  {{ "%.2f"|format(s.net_profit_total) }}
+                </td>
+                <td class="px-4 py-3 text-slate-600 sm:px-5">{{ s.top_issue_note or '—' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="10" class="px-5 py-6 text-center text-slate-400">Нет данных по SKU.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    {% if core_audit %}
+    <!-- MODULE 2: ANTI-PENALTY + CLAIM DRAFT & TELEGRAM DIGEST -->
+    <section id="sec-antipenalty" class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-7">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Модуль №2 • Крючок на аудит</span>
+            <h2 class="mt-0.5 text-base font-bold text-slate-900">Анти-штраф по габаритам и скачкам логистики</h2>
+          </div>
+          <span class="rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 ring-1 ring-inset ring-rose-600/20 tabular-nums">
+            К проверке: {{ "%.2f"|format(core_audit.anti_penalty.total_claimable) }} ₽
+          </span>
+        </div>
+
+        {% if core_audit.anti_penalty.penalty_rows %}
+        <div class="overflow-x-auto scroll-thin">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-3 py-2.5">Строка</th>
+                <th class="px-3 py-2.5">SKU</th>
+                <th class="px-3 py-2.5">Операция</th>
+                <th class="px-3 py-2.5 text-right">Сумма</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 tabular-nums">
+              {% for p in core_audit.anti_penalty.penalty_rows %}
+              <tr>
+                <td class="px-3 py-2.5"><span class="rounded bg-slate-100 px-2 py-0.5 font-semibold">Строка {{ p.source_row }}</span></td>
+                <td class="px-3 py-2.5 font-medium">{{ p.sku }}</td>
+                <td class="px-3 py-2.5 text-slate-600">{{ p.op_raw_type }}</td>
+                <td class="px-3 py-2.5 text-right font-bold text-rose-700">{{ "%.2f"|format(p.amount) }} ₽</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        {% if core_audit.anti_penalty.logistics_spike_rows %}
+        <div>
+          <h3 class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Скачки логистики (&gt;1.6× медианы SKU)</h3>
+          <div class="overflow-x-auto scroll-thin">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+              <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-3 py-2">Строка</th>
+                  <th class="px-3 py-2">SKU</th>
+                  <th class="px-3 py-2 text-right">Факт / шт</th>
+                  <th class="px-3 py-2 text-right">Норма / шт</th>
+                  <th class="px-3 py-2 text-right">Переплата</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 tabular-nums">
+                {% for l in core_audit.anti_penalty.logistics_spike_rows %}
+                <tr>
+                  <td class="px-3 py-2"><span class="rounded bg-slate-100 px-2 py-0.5 font-semibold">Строка {{ l.source_row }}</span></td>
+                  <td class="px-3 py-2 font-medium">{{ l.sku }}</td>
+                  <td class="px-3 py-2 text-right text-rose-700">{{ "%.2f"|format(l.log_per_unit) }}</td>
+                  <td class="px-3 py-2 text-right text-slate-500">{{ "%.2f"|format(l.baseline_per_unit) }}</td>
+                  <td class="px-3 py-2 text-right font-bold text-rose-700">+{{ "%.2f"|format(l.estimated_overpay) }} ₽</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Готовый черновик претензии в поддержку WB</h3>
+            <button type="button" onclick="copyFromId('claimDraftPre', 'Текст претензии скопирован')" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              Скопировать претензию
+            </button>
+          </div>
+          <pre id="claimDraftPre" class="mt-2 whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3.5 font-sans text-xs leading-relaxed text-slate-800">{{ core_audit.anti_penalty.claim_draft }}</pre>
+        </div>
+      </div>
+
+      <!-- Telegram Digest Card -->
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 lg:col-span-5">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Авто-дайджест в Telegram</span>
+              <h2 class="mt-0.5 text-base font-bold text-slate-900">Еженедельная сводка селлеру</h2>
+            </div>
+            {% if tg_digest %}
+            <button type="button" onclick="copyFromId('tgDigestPre', 'Сводка для Telegram скопирована')" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              Скопировать
+            </button>
+            {% endif %}
+          </div>
+          <div class="mt-4 rounded-2xl border border-indigo-100 bg-gradient-to-b from-slate-50 to-indigo-50/40 p-4">
+            <div class="mb-2 flex items-center justify-between text-[11px] text-slate-400">
+              <span class="font-semibold text-indigo-700">@wb_rentgen_bot</span>
+              <span>еженедельный отчёт</span>
+            </div>
+            <pre id="tgDigestPre" class="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-800 tabular-nums">{{ tg_digest or 'Загрузите отчёт WB для формирования сводки.' }}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULES 8 & 5: RETURNS & STORAGE -->
+    <section id="sec-returns-storage" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <!-- Module 8: Returns -->
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-4 py-4 sm:px-6">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-600">Модуль №8</span>
+              <h2 class="mt-0.5 text-base font-bold text-slate-900">Детектор возвратов и «покатушек»</h2>
+            </div>
+            <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 tabular-nums">
+              Возвраты: {{ core_audit.returns_detector.overall_return_rate_pct }}%
+            </span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">
+            Оценка потерь на логистике возвратов: <strong class="text-rose-700 tabular-nums">{{ "%.2f"|format(core_audit.returns_detector.total_return_logistics_loss) }} ₽</strong>
+          </p>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-2.5">SKU</th>
+                <th class="px-3 py-2.5 text-right">Прод / Возвр</th>
+                <th class="px-3 py-2.5 text-right">% возвр.</th>
+                <th class="px-3 py-2.5 text-right">Потери лог.</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 tabular-nums">
+              {% for r in core_audit.returns_detector.alerts %}
+              <tr>
+                <td class="px-4 py-2.5 font-semibold text-slate-900">{{ r.sku }}</td>
+                <td class="px-3 py-2.5 text-right">{{ r.units_sold }} / <span class="font-semibold text-rose-700">{{ r.units_returned }}</span></td>
+                <td class="px-3 py-2.5 text-right font-bold text-rose-700">{{ r.return_rate_pct }}%</td>
+                <td class="px-3 py-2.5 text-right font-semibold text-rose-700">{{ "%.2f"|format(r.est_return_log_loss) }} ₽</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Аномалий по возвратам (&ge;10%) не выявлено.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Module 5: Storage -->
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-200 px-4 py-4 sm:px-6">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Модуль №5</span>
+              <h2 class="mt-0.5 text-base font-bold text-slate-900">Аудитор платного хранения (Анти-неликвид)</h2>
+            </div>
+            <span class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-800 tabular-nums">
+              Неликвид: {{ core_audit.storage_auditor.deadstock_count }} SKU
+            </span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">
+            Всего списано за хранение: <strong class="text-rose-700 tabular-nums">{{ "%.2f"|format(core_audit.storage_auditor.total_storage) }} ₽</strong>
+          </p>
+        </div>
+        <div class="overflow-x-auto scroll-thin">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+            <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="px-4 py-2.5">SKU</th>
+                <th class="px-3 py-2.5">Статус</th>
+                <th class="px-3 py-2.5 text-right">Хранение</th>
+                <th class="px-3 py-2.5 text-right">Доля</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 tabular-nums">
+              {% for a in core_audit.storage_auditor.alerts %}
+              <tr>
+                <td class="px-4 py-2.5 font-semibold text-slate-900">{{ a.sku }}</td>
+                <td class="px-3 py-2.5"><span class="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800">{{ a.status_label }}</span></td>
+                <td class="px-3 py-2.5 text-right font-bold text-rose-700">{{ "%.2f"|format(a.storage_total) }} ₽</td>
+                <td class="px-3 py-2.5 text-right text-slate-600">{{ a.storage_share_pct }}%</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Позиций с избыточным хранением не выявлено.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+    {% endif %}
+
+    <!-- MODULE 4: PROMO SIMULATOR -->
+    <section id="sec-promo" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-4 py-4 sm:px-6">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Модуль №4 • Защита от слива в акциях</span>
+        <h2 class="mt-0.5 text-base font-bold text-slate-900">Симулятор акций WB («Заходить или нет?»)</h2>
+        <p class="mt-1 text-xs text-slate-500">
+          Загрузите Excel-файл акции WB. Сервис подтянет себестоимость из <code class="rounded bg-slate-100 px-1 py-0.5">sku_costs</code> и фактическую логистику из последнего отчёта.
+        </p>
+
+        <form method="post" action="/promo/simulate" enctype="multipart/form-data" class="mt-4 flex flex-wrap items-center gap-2.5">
+          <input type="hidden" name="report_id" value="{{ selected_report_id or '' }}" />
+          <input type="file" name="file" accept=".xlsx" required class="block text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100" />
+          <div class="flex items-center gap-1.5 text-xs">
+            <label class="text-slate-500">Комиссия %</label>
+            <input type="text" name="default_commission_pct" value="22" class="w-14 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xs font-medium" />
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <label class="text-slate-500">Налог %</label>
+            <input type="text" name="tax_pct" value="6" class="w-14 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xs font-medium" />
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <label class="text-slate-500">Мин. маржа %</label>
+            <input type="text" name="min_margin_pct" value="10" class="w-14 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xs font-medium" />
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <label class="text-slate-500">Логистика ₽</label>
+            <input type="text" name="default_logistics_rub" value="85" class="w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-xs font-medium" />
+          </div>
+          <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+            Проверить акцию WB
+          </button>
+        </form>
+      </div>
+
+      {% if promo_sim %}
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3 text-xs sm:px-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 font-bold text-emerald-800">ЗАХОДИТЬ: {{ promo_sim.enter_count }}</span>
+          <span class="rounded-full bg-amber-100 px-2.5 py-0.5 font-bold text-amber-800">НА ГРАНИ / НЕТ COGS: {{ promo_sim.caution_count }}</span>
+          <span class="rounded-full bg-rose-100 px-2.5 py-0.5 font-bold text-rose-800">ПРОПУСТИТЬ: {{ promo_sim.skip_count }}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/promo/export/{{ promo_sim.id }}.xlsx?only_enter=1" class="rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700">Скачать только ЗАХОДИТЬ (.xlsx)</a>
+          <a href="/promo/export/{{ promo_sim.id }}.xlsx?only_enter=0" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50">Полный разбор (.xlsx)</a>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto scroll-thin">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Строка</th>
+              <th class="px-3 py-3">SKU</th>
+              <th class="px-3 py-3 text-right">Цена сейчас</th>
+              <th class="px-3 py-3 text-right">Цена акции</th>
+              <th class="px-3 py-3 text-right">Себест.</th>
+              <th class="px-3 py-3 text-right">Логистика</th>
+              <th class="px-3 py-3 text-right">Прибыль в акции</th>
+              <th class="px-3 py-3 text-right">Маржа %</th>
+              <th class="px-3 py-3 text-right">Безубыток / Мин.</th>
+              <th class="px-4 py-3">Вердикт</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 tabular-nums">
+            {% for item in promo_sim['items'] %}
+            <tr class="{% if item.verdict_code == 'skip' %}bg-rose-50/50{% endif %}">
+              <td class="px-4 py-2.5 text-slate-500">{{ item.source_row }}</td>
+              <td class="px-3 py-2.5 font-semibold text-slate-900">{{ item.sku }}</td>
+              <td class="px-3 py-2.5 text-right">{{ "%.2f"|format(item.current_price) }}</td>
+              <td class="px-3 py-2.5 text-right font-semibold">{{ "%.2f"|format(item.promo_price) }} <span class="text-[11px] text-slate-400">(-{{ item.discount_pct }}%)</span></td>
+              <td class="px-3 py-2.5 text-right">{{ "%.2f"|format(item.unit_cost) }}</td>
+              <td class="px-3 py-2.5 text-right">{{ "%.2f"|format(item.logistics_unit) }}</td>
+              <td class="px-3 py-2.5 text-right font-bold {% if item.promo_profit <= 0 %}text-rose-700{% else %}text-emerald-700{% endif %}">{{ "%.2f"|format(item.promo_profit) }}</td>
+              <td class="px-3 py-2.5 text-right">{{ item.promo_margin_pct }}%</td>
+              <td class="px-3 py-2.5 text-right text-slate-600">{{ "%.0f"|format(item.breakeven_price) }} / {{ "%.0f"|format(item.recommended_min_price) }}</td>
+              <td class="px-4 py-2.5">
+                <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {% if item.verdict_code == 'enter' %}bg-emerald-100 text-emerald-800{% elif item.verdict_code == 'skip' %}bg-rose-100 text-rose-800{% else %}bg-amber-100 text-amber-800{% endif %}">
+                  {{ item.verdict }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- SHARED SKU COSTS DATABASE -->
+    <section id="sec-costs" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-200 px-4 py-4 sm:px-6">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Справочник себестоимости</span>
+        <h2 class="mt-0.5 text-base font-bold text-slate-900">База себестоимости по артикулам (<code class="text-sm">sku_costs</code>)</h2>
+        <p class="mt-1 text-xs text-slate-500">Используется одновременно для «Рентгена выплат» и «Симулятора акций WB».</p>
+
+        <div class="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <form method="post" action="/sku-cost" class="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="report_id" value="{{ selected_report_id or '' }}" />
+            <input type="text" name="sku" placeholder="Артикул (SKU)" required class="w-40 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+            <input type="text" name="cost_price" placeholder="Закупка" value="0" class="w-24 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+            <input type="text" name="packaging_cost" placeholder="Упаковка" value="0" class="w-24 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+            <input type="text" name="extra_unit_cost" placeholder="Доп." value="0" class="w-20 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+            <button type="submit" class="rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Сохранить</button>
+          </form>
+
+          <form method="post" action="/upload-costs" enctype="multipart/form-data" class="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="report_id" value="{{ selected_report_id or '' }}" />
+            <input type="file" name="file" accept=".csv,.txt" required class="block text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200" />
+            <button type="submit" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Импорт CSV</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto scroll-thin">
+        <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+          <thead class="bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-4 py-2.5 sm:px-6">SKU</th>
+              <th class="px-3 py-2.5 text-right">Закупка</th>
+              <th class="px-3 py-2.5 text-right">Упаковка</th>
+              <th class="px-3 py-2.5 text-right">Доп. расход</th>
+              <th class="px-4 py-2.5 text-right sm:px-6">Итого за шт</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 tabular-nums">
+            {% for c in sku_costs %}
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-4 py-2.5 font-semibold text-slate-900 sm:px-6">{{ c.sku }}</td>
+              <td class="px-3 py-2.5 text-right">{{ "%.2f"|format(c.cost_price) }}</td>
+              <td class="px-3 py-2.5 text-right">{{ "%.2f"|format(c.packaging_cost) }}</td>
+              <td class="px-3 py-2.5 text-right">{{ "%.2f"|format(c.extra_unit_cost) }}</td>
+              <td class="px-4 py-2.5 text-right font-bold text-slate-900 sm:px-6">{{ "%.2f"|format(c.total_unit_cost) }} ₽</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Себестоимость пока не задана.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function showToast(msg) {
+      const b = document.getElementById("toastBanner");
+      document.getElementById("toastText").textContent = msg;
+      b.classList.remove("hidden");
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => b.classList.add("hidden"), 2500);
+    }
+    function copyFromId(elId, successMsg) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const text = el.textContent || "";
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+  </script>
+</body>
+</html>
