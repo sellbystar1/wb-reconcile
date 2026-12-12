@@ -366,9 +366,10 @@ def dashboard(
                 }
 
         return templates.TemplateResponse(
-            "dashboard.html",
-            {
-                "request": request,
+    request=request,
+    name="dashboard.html",
+    context={
+
                 "reports": reports,
                 "selected_report_id": selected_id,
                 "summary": active_summary,
