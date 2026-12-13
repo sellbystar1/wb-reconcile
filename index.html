@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WB Финансовый контролёр 5-в-1 — Сверка отчётов WB, налоги 2026, эквайринг и претензии</title>
-  <script type="text/javascript" src="/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=qfx3uymxWEArTwMYnA2zYNS6CXJWIqLMI0OWTcGb25kksuZG642bGubA9l_gXIq6CDt8dc1JyPhKYF-ONj0ogP-BEmEM-_DXjm2T59OZo2uLRHmmk1ja5MSQEg_fS5vpj7xpEYiSdVQBKTv7Obi1ppoTJhLnL1W2SuG_7oA89D8yvWgw2uQd12Ti5DL6k0ac9lHvP9FqxA95WYsCuctPLeXFojTG-PCHwDyfXf2F28x__zc7J2-FykvjleycxozPlJQiGIaHLCUyao9y2UEmMyAhYD4_ywtn2OLVrggz85oIGzQCVEO_xnh0EVt_pVXj" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaVpqVmxNRFZtWXpZME1qaGtNR1ZrTURBd05qWXlOMlEzWkdSalpHSXhNakF3TmpJd1pEUmpOREV6WWpZNU9ETVNDeElIRU9ITW5JUGZEeGdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.tailwindcss.com"></script>
+  <script type="text/javascript" src="/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=PeypdzUM8Spl3SUNMuBv1xsyLM_fZvRPbGV7dCDpBEHRJXVctleTLImLm2SLD4AwBsiq2TF31eH5lTI-KHa58ModiEKwFgdSOxRwURue2rnCzRYMN_REpUTX2vEUl5voyaNLP2YWIFQy9hIvZIPMowmkZXMDACnA9ighFOZhZwEEH1oYU1YAhTiMBhxf78IMiNno7dRUHmxKi9Gn9UWWKwOqTB0rpF9wyHcnRb8TjPdp2d5RMXnQW8CJGWYNuOb1C4UgcclZYXEDXGiLcGZPg0Ra4YG8FNb_h5OAe49rdt9ne3waLkQJb46S2GlMrIbg" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBeE5tUm1abU5oWXpRMk1EVmxOalV3TURBd05qWXlOMlpqTUdWaU5UbGtPREExTlRreE1USTBNalF6TWpWaVkyVVNDeElIRU9ITW5JUGZEeGdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,8 +58,10 @@
       </span>
       <h3 class="mt-2 text-lg font-bold text-slate-900">Нужен еженедельный контроль в Telegram или разбор отчёта?</h3>
       <p class="mt-1 text-xs leading-relaxed text-slate-600">
-        Проверить свой текущий `.xlsx` вы можете прямо сейчас на этой странице — локально и бесплатно. А если нужна история по неделям, автосравнение дельт, постоянная база себестоимости и бот в Telegram — напишите нам.
+        Проверить свой текущий <code class="rounded bg-slate-100 px-1">.xlsx</code> вы можете прямо сейчас на этой странице — локально и бесплатно. А если нужна история по неделям, автосравнение дельт, постоянная база себестоимости и бот в Telegram — напишите нам.
       </p>
+
+      <div id="modalDynamicSummary" class="mt-3 hidden rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-xs text-rose-950"></div>
 
       <ol class="mt-4 space-y-2.5 text-xs text-slate-700">
         <li class="flex gap-2.5">
@@ -111,7 +113,7 @@
             </span>
           </div>
           <p class="text-xs text-slate-500">
-            Рентген + Эквайринг + Налоги 2026 · Сверка холда · Раздельные претензии WB · Возвраты/Хранение · Акции
+            Сверка холда с банком · Досудебные претензии за габариты и КИЗ (<code class="rounded bg-slate-100 px-1 text-[11px]">srid</code>) · Чистая прибыль с налогами 2026 · Анти-«покатушки» и фильтр акций
           </p>
         </div>
       </div>
@@ -149,8 +151,8 @@
           <span>CSV</span>
         </button>
 
-        <button type="button" onclick="openAuditModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-          <span>Подключить бота</span>
+        <button id="headerCtaBtn" type="button" onclick="openAuditModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700">
+          <span id="headerCtaText">Подключить бота</span>
         </button>
       </div>
     </div>
@@ -178,31 +180,41 @@
   </header>
 
   <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-    <!-- LOCAL CLIENT-SIDE XLSX UPLOAD + DEMO SWITCHER -->
+    <!-- LOCAL CLIENT-SIDE XLSX UPLOAD + TRUST FIRST SCREEN + DEMO SWITCHER -->
     <section class="grid grid-cols-1 gap-4 lg:grid-cols-12">
       <!-- Real Local WB Excel Upload Card -->
       <div id="wbDropZone" class="rounded-2xl border-2 border-dashed border-indigo-300 bg-white p-4 shadow-sm transition sm:p-5 lg:col-span-7">
-        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+        <!-- Above-the-fold Zero-Risk Trust Bar -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
+            🔒 Без API-ключа и регистрации
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-300/70">
+            ✈️ Работает даже без Wi-Fi
+          </span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+            🆓 Проверка .xlsx бесплатна навсегда
+          </span>
+          <a href="#sec-security" class="ml-auto text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">
+            Почему это безопасно? ↓
+          </a>
+        </div>
+
+        <div class="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                🔒 Локально в браузере (без сервера)
-              </span>
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Проверка без обрезки строк</span>
-            </div>
-            <h2 class="mt-1.5 text-base font-bold text-slate-900">
-              Загрузите свой еженедельный отчёт детализации WB (.xlsx)
+            <h2 class="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+              Проверьте отчёт WB (.xlsx) на скрытые списания, холд и убыточные SKU за 10 секунд
             </h2>
-            <p class="mt-0.5 text-xs text-slate-500">
-              Перетащите файл сюда или выберите на ПК. Читает 100% штрафов, эквайринг, логистику, хранение и <code class="rounded bg-slate-100 px-1">srid</code> прямо в браузере (SheetJS).
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">
+              Перетащите еженедельную детализацию сюда или выберите на ПК. Читает <strong>100% строк без обрезки</strong> прямо в памяти браузера (SheetJS): штрафы за габариты/КИЗ с <code class="rounded bg-slate-100 px-1">srid</code>, скачки логистики, эквайринг и чистую прибыль с налогами РФ/РБ 2026.
             </p>
           </div>
-          <div class="flex shrink-0 flex-wrap items-center gap-2">
-            <label class="cursor-pointer rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-              <span>Выбрать .xlsx WB</span>
+          <div class="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+            <label class="cursor-pointer rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700">
+              <span>Выбрать .xlsx отчёт WB</span>
               <input id="wbFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleWbFileSelect(this)" class="hidden" />
             </label>
-            <button id="btnBackToDemo" type="button" onclick="switchToDemoMode()" class="hidden rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
+            <button id="btnBackToDemo" type="button" onclick="switchToDemoMode()" class="hidden rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
               Вернуться в демо
             </button>
           </div>
@@ -221,42 +233,54 @@
       </div>
 
       <!-- Demo Period & Stress-Test Controls / Real File Helper -->
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:col-span-5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Период и сценарии</span>
-            <h2 id="activeReportTitle" class="mt-0.5 text-sm font-bold text-slate-900">Неделя 30.11–06.12 (2026)</h2>
+      <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:col-span-5">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Период и сценарии</span>
+              <h2 id="activeReportTitle" class="mt-0.5 text-sm font-bold text-slate-900">Неделя 30.11–06.12 (2026)</h2>
+            </div>
+            <div id="demoWeekSwitcher" class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button id="tabWeekCurrent" type="button" onclick="selectWeek('w_30_11')" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm transition">
+                30.11–06.12
+              </button>
+              <button id="tabWeekPrev" type="button" onclick="selectWeek('w_23_11')" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900">
+                23.11–29.11
+              </button>
+            </div>
           </div>
-          <div id="demoWeekSwitcher" class="inline-flex rounded-xl bg-slate-100 p-1">
-            <button id="tabWeekCurrent" type="button" onclick="selectWeek('w_30_11')" class="rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-900 shadow-sm transition">
-              30.11–06.12
-            </button>
-            <button id="tabWeekPrev" type="button" onclick="selectWeek('w_23_11')" class="rounded-lg px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:text-slate-900">
-              23.11–29.11
-            </button>
+
+          <div id="demoScenarioStrip" class="mt-3">
+            <p class="text-[11px] leading-snug text-slate-500">Нет отчёта под рукой? Смоделируйте типовой «пожар» WB в 1 клик и посмотрите, что найдёт контролёр:</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button id="btnScenarioBase" type="button" onclick="applyScenario('base')" class="scenario-btn rounded-xl bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white transition">
+                Базовый отчёт
+              </button>
+              <button id="btnScenarioPenalty" type="button" onclick="applyScenario('penalty_spike')" class="scenario-btn rounded-xl border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-rose-800 transition hover:bg-rose-100">
+                + Штраф за габариты
+              </button>
+              <button id="btnScenarioLogistics" type="button" onclick="applyScenario('logistics_spike')" class="scenario-btn rounded-xl border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100">
+                + Скачок логистики
+              </button>
+              <button id="btnScenarioHold" type="button" onclick="simulateBankHoldExample()" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100">
+                + Холд WB (−25%)
+              </button>
+            </div>
+          </div>
+
+          <div id="realFileInfoStrip" class="mt-3 hidden rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs leading-relaxed text-emerald-900">
+            <strong>Ваш файл разобран на 100% локально!</strong> Если закупка по SKU пока пустая (= 0), нажмите <strong>«Заполнить пустые»</strong> в таблице ниже для быстрой оценки или загрузите CSV.
           </div>
         </div>
 
-        <div id="demoScenarioStrip" class="mt-3">
-          <p class="text-[11px] text-slate-500">Смоделируйте типовой «пожар» WB, чтобы проверить реакцию всех 5 модулей:</p>
-          <div class="mt-2 flex flex-wrap gap-1.5">
-            <button id="btnScenarioBase" type="button" onclick="applyScenario('base')" class="scenario-btn rounded-xl bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white transition">
-              Базовый отчёт
-            </button>
-            <button id="btnScenarioPenalty" type="button" onclick="applyScenario('penalty_spike')" class="scenario-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100">
-              + Штраф за габариты
-            </button>
-            <button id="btnScenarioLogistics" type="button" onclick="applyScenario('logistics_spike')" class="scenario-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100">
-              + Скачок логистики
-            </button>
-          </div>
-        </div>
-
-        <div id="realFileInfoStrip" class="mt-3 hidden rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs text-emerald-900">
-          <strong>Реальный файл разобран полностью!</strong> Если себестоимость по SKU ещё не заполнена — нажмите «Оценить пустые SKU» в таблице ниже или загрузите CSV.
+        <div class="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+          Поддержка: <strong class="text-slate-700">РФ</strong> (УСН 6% / 15% + НДС 5%/7%) и <strong class="text-slate-700">РБ</strong> (BYN, УСН 6%).
         </div>
       </div>
     </section>
+
+    <!-- DYNAMIC CONVERSION TRIGGER (updates in real time from parsed report / stress-test) -->
+    <section id="dynamicConversionBanner" class="hidden transition-all"></section>
 
     <!-- ================================================================== -->
     <!-- TAB 1: MODULE #1 — X-RAY + ACQUIRING + BANK HOLD + 2026 TAXES      -->
@@ -961,6 +985,8 @@
     let showAllSpikes = false;
     let loadedRealReport = null;
     let loadedPromoItems = null;
+    let conversionBannerDismissed = false;
+    let lastConversionContext = null;
 
     const INITIAL_SKU_COSTS_RUB = {
       "Карбюратор MS180": { buy: 420, pack: 35 },
@@ -1288,8 +1314,45 @@
       window.__toastTimer = setTimeout(() => banner.classList.add("hidden"), 3200);
     }
 
+    function buildPersonalizedTgMessage() {
+      const ctx = lastConversionContext;
+      if (ctx && ctx.isReal) {
+        const parts = [];
+        if (ctx.totalClaimable > 0) parts.push(`к оспариванию ${formatMoney(ctx.totalClaimable)} (штрафов: ${ctx.penaltyCount}, скачков лог.: ${ctx.spikeCount})`);
+        if (ctx.lossSkuCount > 0) parts.push(`убыточных SKU: ${ctx.lossSkuCount} из ${ctx.totalSkuCount}`);
+        if (ctx.holdRub > 1) parts.push(`в холде WB: ${formatMoney(ctx.holdRub)}`);
+        const summary = parts.length ? ` Найдено: ${parts.join("; ")}.` : "";
+        return `РАЗБОР. Привет! Проверил свой отчёт WB в контролёре 5-в-1 (${ctx.taxLabel}, ${activeCurrency}).${summary} Хочу подключить еженедельный автоконтроль в Telegram / разобрать прошлые недели.`;
+      }
+      const taxLabel = getTaxConfig().label;
+      return `РАЗБОР. Привет! Протестировал WB Финансовый контролёр 5-в-1 (${taxLabel}, ${activeCurrency}), хочу подключить еженедельный контроль в Telegram / разобрать отчёты WB.`;
+    }
+
+    function syncTgLinks() {
+      const tgHref = `${TG_CONTACT_URL}?text=${encodeURIComponent(buildPersonalizedTgMessage())}`;
+      const modalLink = document.getElementById("modalTgLink");
+      const footerLink = document.getElementById("footerTgLink");
+      if (modalLink) modalLink.href = tgHref;
+      if (footerLink) footerLink.href = tgHref;
+    }
+
     function openAuditModal() {
       const m = document.getElementById("auditModal");
+      const dynBox = document.getElementById("modalDynamicSummary");
+      syncTgLinks();
+
+      const ctx = lastConversionContext;
+      if (ctx && ctx.isReal && (ctx.totalClaimable > 0 || ctx.lossSkuCount > 0 || ctx.holdRub > 1)) {
+        const bullets = [];
+        if (ctx.totalClaimable > 0) bullets.push(`к оспариванию: <strong>${formatMoney(ctx.totalClaimable)}</strong> (окно 7–14 дней)`);
+        if (ctx.lossSkuCount > 0) bullets.push(`убыточных SKU: <strong>${ctx.lossSkuCount}</strong>`);
+        if (ctx.holdRub > 1) bullets.push(`в холде WB: <strong>${formatMoney(ctx.holdRub)}</strong>`);
+        dynBox.innerHTML = `<div class="font-bold text-rose-900">По вашему загруженному отчёту:</div><div class="mt-0.5 text-rose-800">${bullets.join(" · ")}. Подключите бота за <strong>1 490 ₽ / 50 BYN в мес</strong>, чтобы получать такие сигналы каждый понедельник в Telegram.</div>`;
+        dynBox.classList.remove("hidden");
+      } else {
+        dynBox.classList.add("hidden");
+      }
+
       m.classList.remove("hidden");
       m.classList.add("flex");
     }
@@ -1301,7 +1364,7 @@
     }
 
     function copyAuditRequestTemplate() {
-      const msg = "РАЗБОР. Привет! Протестировал WB Финансовый контролёр 5-в-1, хочу подключить еженедельный контроль / разобрать отчёты WB.";
+      const msg = buildPersonalizedTgMessage();
       copyRawText(msg, "Сообщение скопировано — вставьте в Telegram @sellerart");
     }
 
@@ -1320,29 +1383,30 @@
       });
     }
 
-    function setCurrency(curr) {
-      activeCurrency = curr;
+    function setCurrency(curr, silent = false, skipRender = false) {
+      activeCurrency = curr === "BYN" ? "BYN" : "RUB";
       const btnRub = document.getElementById("btnCurrRub");
       const btnByn = document.getElementById("btnCurrByn");
-      const unitLabel = curr === "BYN" ? "BYN" : "₽";
+      const unitLabel = activeCurrency === "BYN" ? "BYN" : "₽";
       document.getElementById("externalAdsCurrLabel").textContent = unitLabel;
       document.getElementById("bankCurrLabel").textContent = unitLabel;
-      if (curr === "RUB") {
+      if (activeCurrency === "RUB") {
         btnRub.className = "rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-slate-900 shadow-xs transition";
         btnByn.className = "rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900";
-        showToast("Валюта: российские рубли (₽)");
+        if (!silent) showToast("Валюта: российские рубли (₽)");
       } else {
         btnByn.className = "rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-slate-900 shadow-xs transition";
         btnRub.className = "rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900";
-        showToast("Валюта: белорусские рубли (BYN)");
+        if (!silent) showToast("Валюта: белорусские рубли (BYN)");
       }
-      renderAll();
+      if (!skipRender) renderAll();
     }
 
     // =========================================================================
     // BANK HOLD CONTROLS
     // =========================================================================
     function simulateBankHoldExample() {
+      conversionBannerDismissed = false;
       const activeRepObj = getActiveReport();
       const taxCfg = getTaxConfig();
       const curTotals = computeReportTotals(activeRepObj, taxCfg, 0);
@@ -1704,6 +1768,7 @@
           showAllAudit = false;
           showAllPenalties = false;
           showAllSpikes = false;
+          conversionBannerDismissed = false;
           document.getElementById("bankReceivedInput").value = "";
           document.getElementById("btnBackToDemo").classList.remove("hidden");
           document.getElementById("demoWeekSwitcher").classList.add("hidden");
@@ -1736,6 +1801,7 @@
       showAllAudit = false;
       showAllPenalties = false;
       showAllSpikes = false;
+      conversionBannerDismissed = false;
       promoCatalogRub = JSON.parse(JSON.stringify(DEMO_PROMO_CATALOG_RUB));
       document.getElementById("bankReceivedInput").value = "";
       document.getElementById("btnBackToDemo").classList.add("hidden");
@@ -1895,16 +1961,22 @@
 
     function applyScenario(scenarioKey) {
       activeScenario = scenarioKey;
+      conversionBannerDismissed = false;
       const mapBtn = {
         base: "btnScenarioBase",
         penalty_spike: "btnScenarioPenalty",
         logistics_spike: "btnScenarioLogistics",
       };
+      const inactiveStyles = {
+        base: "scenario-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100",
+        penalty_spike: "scenario-btn rounded-xl border border-rose-200 bg-rose-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-rose-800 transition hover:bg-rose-100",
+        logistics_spike: "scenario-btn rounded-xl border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-100",
+      };
       Object.entries(mapBtn).forEach(([k, id]) => {
         const el = document.getElementById(id);
         el.className = k === scenarioKey
           ? "scenario-btn rounded-xl bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white transition"
-          : "scenario-btn rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100";
+          : inactiveStyles[k];
       });
       renderAll();
       if (scenarioKey === "penalty_spike") showToast("Добавлен штраф за габариты (+14 500 ₽) с srid/nm_id");
@@ -2145,9 +2217,13 @@
       document.getElementById("bankExpectedPayout").textContent = formatMoney(expectedToBankRub);
       const badgeEl = document.getElementById("bankHoldResultBadge");
 
+      const holdBtnEmpty = document.getElementById("btnScenarioHold");
       if (rawVal === "") {
         badgeEl.className = "rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 tabular-nums";
         badgeEl.textContent = "Введите приход на р/с";
+        if (holdBtnEmpty) {
+          holdBtnEmpty.className = "rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100";
+        }
         return { hasInput: false, receivedRub: 0, holdRub: 0 };
       }
 
@@ -2163,6 +2239,12 @@
       } else {
         badgeEl.className = "rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 ring-1 ring-inset ring-emerald-600/20 tabular-nums";
         badgeEl.textContent = "Сошлось с банком ✓";
+      }
+      const holdBtn = document.getElementById("btnScenarioHold");
+      if (holdBtn) {
+        holdBtn.className = holdRub > 1
+          ? "rounded-xl bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-white transition"
+          : "rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100";
       }
       return { hasInput: true, receivedRub, holdRub };
     }
@@ -2205,6 +2287,187 @@
 
       const netDelta = prevNetProfit !== null ? curTotals.netProfitSum - prevNetProfit : null;
       updateTelegramDigestPreview(activeRepObj, curTotals, taxCfg, netDelta, apInfo, retStorInfo, bankInfo);
+      renderDynamicConversionTrigger(activeRepObj, curTotals, taxCfg, apInfo, retStorInfo, bankInfo);
+    }
+
+    function dismissConversionBanner() {
+      conversionBannerDismissed = true;
+      const el = document.getElementById("dynamicConversionBanner");
+      if (el) el.classList.add("hidden");
+    }
+
+    function jumpToDisputesFromTrigger() {
+      switchModuleTab("antipenalty");
+      const panel = document.getElementById("panel_antipenalty");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderDynamicConversionTrigger(repObj, curTotals, taxCfg, apInfo, retStorInfo, bankInfo) {
+      const banner = document.getElementById("dynamicConversionBanner");
+      const headerCtaBtn = document.getElementById("headerCtaBtn");
+      const headerCtaText = document.getElementById("headerCtaText");
+      if (!banner) return;
+
+      const isReal = dataMode === "real";
+      const totalClaimable = apInfo.totalClaimable || 0;
+      const holdRub = bankInfo && bankInfo.hasInput && bankInfo.holdRub > 1 ? bankInfo.holdRub : 0;
+      const subPriceRub = 1490;
+
+      lastConversionContext = {
+        isReal,
+        reportNumber: repObj.reportNumber || "—",
+        taxLabel: taxCfg.label,
+        totalClaimable,
+        penaltyCount: apInfo.penaltyCount || 0,
+        spikeCount: apInfo.spikeCount || 0,
+        lossSkuCount: curTotals.lossSkuCount || 0,
+        totalSkuCount: curTotals.totalSkuCount || 0,
+        deadstockCount: retStorInfo.deadstockCount || 0,
+        holdRub,
+      };
+
+      // Keep modal and footer Telegram links reactively synchronized
+      syncTgLinks();
+
+      // Update top sticky CTA button dynamically when real leaks are found
+      if (isReal && totalClaimable > 0) {
+        headerCtaText.textContent = `Вернуть ${formatMoney(totalClaimable)} · Бот`;
+        headerCtaBtn.className = "inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700";
+      } else {
+        headerCtaText.textContent = "Подключить бота";
+        headerCtaBtn.className = "inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700";
+      }
+
+      if (conversionBannerDismissed) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      // Case 1: REAL UPLOADED WB FILE — High-intent personalized conversion trigger
+      if (isReal) {
+        const findings = [];
+        if (totalClaimable > 0) {
+          findings.push(`
+            <div class="rounded-xl bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-rose-200">К оспариванию (окно 7–14 дн.)</div>
+              <div class="mt-0.5 text-base font-extrabold text-white tabular-nums">${formatMoney(totalClaimable)}</div>
+              <div class="text-[10px] text-indigo-100/80">штрафов: ${apInfo.penaltyCount}, скачков лог.: ${apInfo.spikeCount}</div>
+            </div>
+          `);
+        }
+        if (curTotals.lossSkuCount > 0) {
+          findings.push(`
+            <div class="rounded-xl bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-200">Убыточные SKU</div>
+              <div class="mt-0.5 text-base font-extrabold text-white tabular-nums">${curTotals.lossSkuCount} из ${curTotals.totalSkuCount}</div>
+              <div class="text-[10px] text-indigo-100/80">в минусе после налогов 2026</div>
+            </div>
+          `);
+        }
+        if (holdRub > 1) {
+          findings.push(`
+            <div class="rounded-xl bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-rose-200">В холде WB / не дошло</div>
+              <div class="mt-0.5 text-base font-extrabold text-white tabular-nums">${formatMoney(holdRub)}</div>
+              <div class="text-[10px] text-indigo-100/80">по сверке с банком</div>
+            </div>
+          `);
+        }
+        if (retStorInfo.deadstockCount > 0) {
+          findings.push(`
+            <div class="rounded-xl bg-white/10 px-3 py-2 ring-1 ring-inset ring-white/15">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-200">Неликвид (0 продаж)</div>
+              <div class="mt-0.5 text-base font-extrabold text-white tabular-nums">${retStorInfo.deadstockCount} SKU</div>
+              <div class="text-[10px] text-indigo-100/80">сжигают деньги на хранении</div>
+            </div>
+          `);
+        }
+
+        let roiHeadline = "Отчёт проверен! Подключите еженедельный автоконтроль в Telegram";
+        let roiSubtext = "Бот за 1 490 ₽ / 50 BYN в мес будет каждый понедельник присылать сводку с дельтой к прошлой неделе и ловить скрытые списания до истечения срока оспаривания.";
+        if (totalClaimable >= subPriceRub * 12) {
+          roiHeadline = `В вашем отчёте найдено ${formatMoney(totalClaimable)} к оспариванию — это окупает год подписки на бота`;
+          roiSubtext = `Окно подачи досудебной претензии по оферте WB (01.10.2026) — 7–14 дней. Подключите автоконтроль за 1 490 ₽ / 50 BYN в мес, чтобы не пропускать такие списания и сверять историю недель автоматически.`;
+        } else if (totalClaimable >= subPriceRub) {
+          const mult = (totalClaimable / subPriceRub).toFixed(1);
+          roiHeadline = `Найдено ${formatMoney(totalClaimable)} к оспариванию — в ${mult}× больше стоимости подписки`;
+          roiSubtext = `Готовые раздельные претензии с srid уже собраны во вкладке №2. Подключите еженедельный контроль в Telegram (@sellerart) за 1 490 ₽ / 50 BYN в мес, чтобы фиксировать утечки, холд и убыточные SKU каждый понедельник.`;
+        } else if (curTotals.lossSkuCount > 0 || holdRub > 1) {
+          roiHeadline = `В вашем отчёте есть финансовые утечки (${curTotals.lossSkuCount} убыточных SKU${holdRub > 1 ? ` · холд ${formatMoney(holdRub)}` : ""})`;
+          roiSubtext = `Подключите еженедельного Telegram-бота за 1 490 ₽ / 50 BYN в мес — он сохранит вашу базу себестоимости, сравнит недели и предупредит о просадке маржи и новых штрафах.`;
+        }
+
+        banner.className = "relative overflow-hidden rounded-2xl border border-indigo-400/40 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-4 text-white shadow-lg sm:p-5";
+        banner.innerHTML = `
+          <button type="button" onclick="dismissConversionBanner()" class="absolute right-3 top-3 rounded-lg p-1 text-xs text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Скрыть">✕</button>
+          <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div class="max-w-3xl pr-6">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-200 ring-1 ring-inset ring-rose-400/30">
+                  🎯 Результат проверки вашего отчёта №${repObj.reportNumber || "—"}
+                </span>
+                <span class="text-[11px] text-indigo-200/80">1 490 ₽ / 50 BYN в мес • окупается с 1 претензии</span>
+              </div>
+              <h3 class="mt-2 text-base font-extrabold tracking-tight text-white sm:text-lg">${roiHeadline}</h3>
+              <p class="mt-1 text-xs leading-relaxed text-indigo-100/90">${roiSubtext}</p>
+              ${findings.length ? `<div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">${findings.join("")}</div>` : ""}
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
+              ${totalClaimable > 0 ? `<button type="button" onclick="jumpToDisputesFromTrigger()" class="rounded-xl bg-white px-4 py-2.5 text-center text-xs font-bold text-slate-900 shadow-sm transition hover:bg-indigo-50">Открыть претензии (srid) →</button>` : ""}
+              <button type="button" onclick="openAuditModal()" class="rounded-xl bg-emerald-500 px-4 py-2.5 text-center text-xs font-bold text-slate-950 shadow-sm transition hover:bg-emerald-400">
+                Подключить автоконтроль (@sellerart)
+              </button>
+            </div>
+          </div>
+        `;
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      // Case 2: DEMO MODE WITH STRESS-TEST OR BANK HOLD TRIGGERED
+      if (activeScenario !== "base" || holdRub > 1) {
+        const triggerBits = [];
+        if (totalClaimable > 0) triggerBits.push(`к оспариванию <strong>${formatMoney(totalClaimable)}</strong>`);
+        if (curTotals.lossSkuCount > 0) triggerBits.push(`убыточных SKU: <strong>${curTotals.lossSkuCount}</strong>`);
+        if (holdRub > 1) triggerBits.push(`в холде WB: <strong>${formatMoney(holdRub)}</strong>`);
+
+        banner.className = "relative rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-50 via-white to-amber-50/70 px-4 py-3.5 shadow-sm sm:px-5";
+        banner.innerHTML = `
+          <button type="button" onclick="dismissConversionBanner()" class="absolute right-3 top-2.5 rounded-lg p-1 text-xs text-slate-400 hover:bg-slate-200/60 hover:text-slate-700" aria-label="Скрыть">✕</button>
+          <div class="flex flex-col justify-between gap-3 pr-6 lg:flex-row lg:items-center">
+            <div class="text-xs leading-relaxed text-slate-700">
+              <span class="mr-1.5 inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-800">⚡ Пример сигнала бота</span>
+              <strong class="text-slate-900">Так контролёр мгновенно ловит «пожар» в вашем отчёте:</strong>
+              сейчас в сценарии ${triggerBits.join(" · ")}. Проверьте свой реальный <code class="rounded bg-white px-1 ring-1 ring-slate-200">.xlsx</code> бесплатно — без API-ключа и регистрации.
+            </div>
+            <div class="flex shrink-0 flex-wrap items-center gap-2">
+              <button type="button" onclick="document.getElementById('wbFileInput').click()" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-700">
+                Проверить свой .xlsx бесплатно
+              </button>
+              ${totalClaimable > 0 ? `<button type="button" onclick="jumpToDisputesFromTrigger()" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-xs font-semibold text-rose-800 transition hover:bg-rose-50">Смотреть претензию →</button>` : ""}
+            </div>
+          </div>
+        `;
+        banner.classList.remove("hidden");
+        return;
+      }
+
+      // Case 3: DEFAULT BASE DEMO — Compact non-intrusive discovery nudge
+      banner.className = "rounded-2xl border border-indigo-200/80 bg-indigo-50/60 px-4 py-2.5 shadow-2xs sm:px-5";
+      banner.innerHTML = `
+        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div class="text-xs text-slate-700">
+            <span class="font-bold text-indigo-800">Демо-пример:</span>
+            в тестовом отчёте уже найдено <strong class="text-rose-700 tabular-nums">${formatMoney(totalClaimable)}</strong> к оспариванию и <strong class="text-rose-700 tabular-nums">${curTotals.lossSkuCount} убыточных SKU</strong>. Загрузите свой еженедельный <code class="rounded bg-white px-1">.xlsx</code>, чтобы увидеть реальные цифры за 10 секунд.
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <button type="button" onclick="document.getElementById('wbFileInput').click()" class="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700">
+              Загрузить свой .xlsx ↑
+            </button>
+          </div>
+        </div>
+      `;
+      banner.classList.remove("hidden");
     }
 
     function renderXrayTab(activeRepObj, curTotals, taxCfg, prevPayout, prevNetProfit) {
@@ -2910,7 +3173,44 @@
       if (e.target.id === "auditModal") closeAuditModal();
     });
 
-    // Initial render
+    // =========================================================================
+    // URL PRESETS FOR TARGETED CAMPAIGNS (?region=rb, ?curr=byn, ?tax=usn15)
+    // =========================================================================
+    function applyUrlPresets() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const region = (params.get("region") || params.get("country") || "").trim().toLowerCase();
+        const curr = (params.get("curr") || params.get("currency") || "").trim().toLowerCase();
+        const tax = (params.get("tax") || "").trim().toLowerCase();
+        const taxSelect = document.getElementById("taxRegimeSelect");
+
+        if (region === "rb" || region === "by" || region === "belarus") {
+          taxSelect.value = "rb_usn6";
+          setCurrency("BYN", true, true);
+        } else if (region === "rf" || region === "ru") {
+          setCurrency("RUB", true, true);
+        }
+
+        if (curr === "byn") {
+          setCurrency("BYN", true, true);
+        } else if (curr === "rub") {
+          setCurrency("RUB", true, true);
+        }
+
+        if (tax) {
+          const validValues = Array.from(taxSelect.options).map((o) => o.value);
+          if (validValues.includes(tax)) {
+            taxSelect.value = tax;
+            const customInp = document.getElementById("customTaxInput");
+            if (tax === "custom") customInp.classList.remove("hidden");
+            else customInp.classList.add("hidden");
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Initial boot & render
+    applyUrlPresets();
     renderAll();
   </script>
 </body>
